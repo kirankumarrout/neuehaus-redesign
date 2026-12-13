@@ -1,16 +1,16 @@
 /* All project images are from the existing Neuehaus website. */
 const NH = {
  gallery: [
-  {file:'5-1',title:'The Affluence',category:'Architecture',caption:'Exterior study — The Affluence'},
-  {file:'mres-cmp',title:'Residential facade study',category:'Architecture',project:'Portfolio study',caption:'Residential facade study — existing Neuehaus portfolio'},
-  {file:'11-1',title:'A different perspective',category:'Architecture',caption:'Exterior perspective — The Affluence'},
-  {file:'13',title:'Lines in light',category:'Architecture',caption:'Architecture detail — The Affluence'},
-  {file:'6-1',title:'Space & proportion',category:'Architecture',caption:'Exterior view — The Affluence'},
-  {file:'7-2',title:'A sense of arrival',category:'Architecture',caption:'Building perspective — The Affluence'},
-  {file:'af1',title:'The complete picture',category:'Architecture',caption:'Project view — The Affluence'},
-  {file:'int-1b',title:'Inside the experience',category:'Interiors',caption:'Interior study — The Affluence'},
-  {file:'int-1a',title:'Material & mood',category:'Interiors',caption:'Interior perspective — The Affluence'},
-  {file:'int-1',title:'Room to live',category:'Interiors',caption:'Interior view — The Affluence'}
+  {file:'5-1',title:'The entrance façade',category:'Architecture',caption:'The entrance façade — The Affluence'},
+  {file:'mres-cmp',title:'Brick and balconies',category:'Architecture',project:'Portfolio study',caption:'Brick and balconies — Residential study'},
+  {file:'11-1',title:'The garden terrace',category:'Architecture',caption:'The garden terrace — The Affluence'},
+  {file:'13',title:'A path through the lawn',category:'Architecture',caption:'A path through the lawn — The Affluence'},
+  {file:'6-1',title:'The villa from above',category:'Architecture',caption:'The villa from above — The Affluence'},
+  {file:'7-2',title:'The courtyard garden',category:'Architecture',caption:'The courtyard garden — The Affluence'},
+  {file:'af1',title:'The Affluence',category:'Architecture',caption:'The Affluence — Street view'},
+  {file:'int-1b',title:'The sitting room',category:'Interiors',caption:'The sitting room — The Affluence'},
+  {file:'int-1a',title:'Timber and light',category:'Interiors',caption:'Timber and light — The Affluence'},
+  {file:'int-1',title:'The living room',category:'Interiors',caption:'The living room — The Affluence'}
  ],
  services:[
   {title:'Architecture',number:'01',text:'From the first conversation to a resolved spatial vision. Explore form, proportion, circulation and the relationship between a building and its setting.',image:'5-1'},

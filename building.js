@@ -1,9 +1,16 @@
 /* Shared architectural concept renderer. Inspired by the portfolio's vocabulary;
    not a surveyed BIM model of The Affluence. Three.js is vendored locally. */
 function createBuildingScene(host){
- let api=null,dead=false;const state={active:true,paused:matchMedia('(prefers-reduced-motion: reduce)').matches,roof:0,warm:0,wire:false,yaw:0};
+ let api=null,dead=false;const state={active:true,paused:matchMedia('(prefers-reduced-motion: reduce)').matches,roof:0,warm:0,wire:false,yaw:0,zoom:1,tilt:.47,orbit:true};
  const abort=new AbortController();
- const control={setActive(v){state.active=v;api?.refresh()},setPaused(v){state.paused=v;api?.refresh()},setRoof(v){state.roof=v;api?.refresh()},setWarm(v){state.warm=v;api?.refresh()},setWireframe(v){state.wire=v;api?.wire(v)},rotate(v){state.yaw+=v;api?.refresh()},reset(){Object.assign(state,{roof:0,warm:0,wire:false,yaw:0});api?.stop();api?.wire(false);api?.refresh()},destroy(){dead=true;abort.abort();api?.destroy()}};
+ const control={
+  zoom(delta){state.zoom=Math.min(1.6,Math.max(.85,state.zoom+delta));api?.refresh()},
+  view(index){
+   const [yaw,tilt]=[[0,.47],[Math.atan2(.53,.68)-.23,.065],[-.3,1.26]][index];
+   Object.assign(state,{yaw,tilt,orbit:index===0,zoom:1});
+   api?.stop();api?.refresh();
+  },
+  setActive(v){state.active=v;api?.refresh()},setPaused(v){state.paused=v;api?.refresh()},setRoof(v){state.roof=v;api?.refresh()},setWarm(v){state.warm=v;api?.refresh()},setWireframe(v){state.wire=v;api?.wire(v)},rotate(v){state.yaw+=v;api?.refresh()},reset(){Object.assign(state,{roof:0,warm:0,wire:false,yaw:0,zoom:1,tilt:.47,orbit:true});api?.stop();api?.wire(false);api?.refresh()},destroy(){dead=true;abort.abort();api?.destroy()}};
  const fallback=host.querySelector('.building-fallback');
  import('./assets/three.module.min.js').then(T=>{
  if(dead)return;
@@ -30,9 +37,11 @@ function createBuildingScene(host){
  glass.map=new T.CanvasTexture(pane);glass.map.colorSpace=T.SRGBColorSpace;
  glass.color.set(0xffffff);glass.metalness=.16;
  const brass=new T.MeshStandardMaterial({color:0xb79866,roughness:.38,metalness:.35});
- const materials=[brass,stone,trim,paving,wood,metal,glass,grass,leaf,dark];
+ const lantern=new T.MeshStandardMaterial({color:0xd7c096,emissive:0xffb15a,emissiveIntensity:0});
+ glass.emissiveMap=glass.map;glass.emissive.set(0xffa34b);glass.emissiveIntensity=0;
+ const materials=[lantern,brass,stone,trim,paving,wood,metal,glass,grass,leaf,dark];
  function box(x,y,z,w,h,d,mat=stone,parent=world){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
- box(0,-.25,0,9,.25,8,paving);box(0,0,-.64,6.8,.2,4.12,trim);
+ box(0,-.25,0,9,.12,8,metal);box(0,-.13,0,9,.13,8,paving);box(0,0,-.64,6.8,.2,4.12,trim);
  // Three connected two-storey volumes, with a recessed central entry.
  box(-2.15,.2,-.7,2.3,3.8,3.8);box(2.15,.2,-.7,2.3,3.8,3.8);box(0,.2,-1.25,2,4.15,2.7);
  box(0,.2,.13,1.45,3.55,.08,dark);box(0,.2,.21,.8,2.15,.10,wood);box(.29,1.02,.28,.025,.55,.025,trim);
@@ -43,7 +52,7 @@ function createBuildingScene(host){
  box(0,3.63,.45,2,.48,.77,wood);
  box(0,2.4,.21,1.38,1.22,.05,glass);
  for(const x of [-.46,.46])box(x,.2,.26,.045,3.44,.06,brass);
- for(const x of [-.96,.96])box(x,1.28,.848,.05,.58,.04,brass);
+ for(const x of [-.96,.96])box(x,1.28,.87,.05,.58,.04,lantern);
  for(const x of [-2.15,2.15]){
   box(x,.2,1.57,1.78,.23,.42,stone);
   box(x,.43,1.57,1.65,.03,.35,dark);
@@ -60,13 +69,28 @@ function createBuildingScene(host){
  // Side windows and shallow reveals.
  for(const side of [-1,1])for(const z of [-1.5,0])for(const y of [.5,2.2]){box(side*3.31,y,z,.035,1.15,.8,glass);for(const dz of [-.4,0,.4])box(side*3.35,y,z+dz,.08,1.15,.035,metal);box(side*3.33,y-.06,z,.09,.07,1,trim)}
  // Removable roof plate with parapets and fine cornice shadows.
- for(const x of [-2.15,0,2.15]){const w=x===0?2.3:2.55,top=x===0?4.35:4.1;box(x,top-.1,-.65,w-.09,.1,3.94,metal);box(x,top,-.65,w,.16,4.02,trim,roofGroup);for(const z of [-2.6,1.3])box(x,top+.16,z,w,.17,.1,stone,roofGroup);for(const dx of [-w/2,w/2])box(x+dx,top+.16,-.65,.1,.17,4,stone,roofGroup)}
+ for(const x of [-2.15,0,2.15]){const w=x===0?2.3:2.55,top=x===0?4.35:4.1;box(x,top-.1,-.65,w-.09,.1,3.94,paving);box(x,top,-.65,w,.16,4.02,trim,roofGroup);for(const z of [-2.6,1.3])box(x,top+.16,z,w,.17,.1,stone,roofGroup);for(const dx of [-w/2,w/2])box(x+dx,top+.16,-.65,.1,.17,4,stone,roofGroup)}
  // Courtyard paving, planted beds and entrance stairs.
  for(let x=-4;x<4;x+=.65)for(let z=1.65;z<3.7;z+=.65)box(x,.006,z,.62,.025,.62,paving);
  for(let i=0;i<4;i++)box(0,.02+i*.045,2.18-i*.22,1.8,.06,.26,trim);
  for(const x of [-2.3,2.3]){box(x,.04,2.85,1.8,.035,.95,grass);for(let i=0;i<6;i++){const bush=new T.Mesh(new T.SphereGeometry(.18+random()*.08,8,6),leaf);bush.position.set(x-.7+i*.28,.23,2.7+random()*.3);bush.scale.y=.7;world.add(bush);bush.castShadow=true}}
  function palm(x,z,h){const trunk=new T.Mesh(new T.CylinderGeometry(.05,.085,h,8),wood);trunk.position.set(x,h/2,z);trunk.castShadow=true;world.add(trunk);for(let j=0;j<8;j++){const a=j*Math.PI/4;const curve=new T.QuadraticBezierCurve3(new T.Vector3(x,h,z),new T.Vector3(x+Math.cos(a)*.5,h+.4,z+Math.sin(a)*.5),new T.Vector3(x+Math.cos(a)*1.1,h-.25,z+Math.sin(a)*1.1));const frond=new T.Mesh(new T.TubeGeometry(curve,10,.04,4,false),leaf);world.add(frond);for(let k=2;k<9;k++){const t=k/10,p=curve.getPoint(t);for(const dir of [-1,1]){const shape=new T.Mesh(new T.ConeGeometry(.09,.55*(1-t)+.2,3),leaf);shape.position.copy(p);shape.rotation.set(Math.PI/3,a+dir*.7,dir*.9);world.add(shape)}}}}
  palm(-3.8,-1.8,3.4);palm(3.8,-2.2,3.7);
+ // Recessed window heads, fluted entrance piers and low courtyard lights.
+ for(const sign of [-1,1]){
+  for(let j=-2;j<=2;j++)box(sign*.96+j*.035,.22,.848,.014,3.39,.024,stone);
+  for(const y of [1.79,3.46])box(sign*2.15,y,1.33,1.68,.055,.26,stone);
+  for(const z of [2.4,3.38]){
+   box(sign*1.24,.035,z,.09,.29,.09,metal);
+   box(sign*1.24,.325,z,.082,.09,.082,lantern);
+   box(sign*1.24,.415,z,.1,.025,.1,metal);
+  }
+  for(let i=0;i<8;i++)box(sign*3.91,.01,-3.25+i*.6,.87,.021,.57,paving);
+  box(sign*2.25,.01,-3.34,3.7,.12,.84,grass);
+  for(let i=0;i<24;i++)box(sign*(.55+i*.147),.13,-3.4,.15,.18+random()*.27,.38,leaf);
+  for(let i=0;i<9;i++)box(sign*(1.24+i*.232),4.28,-.55,.213,.018,3.52,paving,roofGroup);
+ }
+ for(let i=-3;i<=3;i++)box(i*.22,3.603,.59,.12,.027,.12,lantern);
  // Batch static parts by finish, keeping the lifting roof independent.
  function batch(parent){
   const groups=new Map();
@@ -89,6 +113,7 @@ function createBuildingScene(host){
  }
  batch(world);batch(roofGroup);
  const ground=new T.Mesh(new T.PlaneGeometry(35,35),new T.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=-.26;ground.receiveShadow=true;scene.add(ground);
+ let distance=20,tilt=.47,zoom=1;
  let frame=0,last=0,phase=0,yaw=state.yaw,roof=0,warm=0,inView=true,drag=null,velocity=0;
  const amber=new T.Color(0xffb86d);
  let shadowAngle=Infinity,shadowRoof=-1,shadowWarm=-1;
@@ -102,21 +127,29 @@ function createBuildingScene(host){
   }
   const ease=state.paused?1:1-Math.exp(-(drag===null?8:22)*dt);
   yaw+=(state.yaw-yaw)*ease;roof+=(state.roof-roof)*ease;warm+=(state.warm-warm)*ease;
-  world.rotation.y=yaw+.23+Math.sin(phase*.25)*.09;
+  tilt+=(state.tilt-tilt)*ease;zoom+=(state.zoom-zoom)*ease;
+  const radius=distance/zoom,horizontal=radius*Math.cos(tilt);
+  camera.position.set(horizontal*.615,1.7+radius*Math.sin(tilt),horizontal*.789);
+  camera.lookAt(0,1.7,0);
+  world.rotation.y=yaw+.23+(state.orbit?Math.sin(phase*.25)*.09:0);
   roofGroup.position.y=roof*1.1;
   sun.color.set(0xfff1dd).lerp(amber,warm*.85);
-  sun.position.set(-6+warm*4,10-warm*6,7);sky.intensity=2.15-warm*.68;
+  sun.position.set(-6+warm*4,10-warm*6,7);sky.intensity=2.15-warm*1.51;
+  sun.intensity=3.5-2.8*warm;fill.intensity=1-.54*warm;
+  glass.emissiveIntensity=warm*2.55;lantern.emissiveIntensity=warm*4.5;
   if(Math.abs(shadowAngle-world.rotation.y)>.012||Math.abs(shadowRoof-roof)>.015||Math.abs(shadowWarm-warm)>.015){
    renderer.shadowMap.needsUpdate=true;
    shadowAngle=world.rotation.y;shadowRoof=roof;shadowWarm=warm;
   }
   renderer.render(scene,camera);
-  if(!state.paused)refresh();
+  if(!state.paused&&(state.orbit||Math.abs(velocity)>.0001||
+    Math.abs(state.yaw-yaw)+Math.abs(state.zoom-zoom)+Math.abs(state.tilt-tilt)+
+    Math.abs(state.warm-warm)+Math.abs(state.roof-roof)>.0001))refresh();
  }
  function refresh(){if(!frame&&!dead&&state.active&&inView&&!document.hidden)frame=requestAnimationFrame(tick)}
- const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;const distance=Math.max(19.6,21.4/camera.aspect);camera.position.set(distance*.53,distance*.44,distance*.68);camera.lookAt(0,1.7,0);camera.updateProjectionMatrix();refresh()};
+ const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.4,20.6/camera.aspect);camera.updateProjectionMatrix();refresh()};
  const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()});visibility.observe(host);
- const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
+ const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
  api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove()}};
  if(fallback)fallback.hidden=true;host.classList.add('model-ready');resize();api.wire(state.wire);
  }).catch(()=>{if(!dead)host.classList.add('model-unavailable')});
