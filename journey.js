@@ -4,22 +4,62 @@ function createDesignJourney(){
  const video=section.querySelector('video'),label=section.querySelector('.journey-label'),counter=section.querySelector('.journey-count'),meter=section.querySelector('.journey-meter i');
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),abort=new AbortController();
  const chapters=[[0,'Form & light'],[.17,'Bold'],[.48,'Confident'],[.64,'Quiet'],[.81,'Engineering as Foundation'],[.92,'Detail as Discipline']];
- let frame=0,ready=false,loaded=false,desired=0,smoothed=0,lastTick=0,destroyed=false;
- function load(){if(loaded||motion.matches)return;loaded=true;video.src=video.dataset.src;video.load();}
- function seek(){if(!ready||video.seeking||destroyed)return;if(Math.abs(video.currentTime-smoothed)>1/60)video.currentTime=smoothed;}
- function draw(now=performance.now()){frame=0;const dt=Math.min(64,now-(lastTick||now));lastTick=now;const r=section.getBoundingClientRect(),range=Math.max(1,section.offsetHeight-innerHeight),p=Math.max(0,Math.min(1,-r.top/range));
-  let index=0;chapters.forEach((c,i)=>{if(p>=c[0])index=i});label.textContent=chapters[index][1];counter.textContent=`0${index+1} / 06`;meter.style.transform=`scaleX(${p})`;
-  section.classList.toggle('journey-light',p>.63);if(motion.matches)return;
-  desired=p*Math.max(0,(video.duration||32)-.05);if(r.top<innerHeight*1.5&&r.bottom>0)load();
-  const gap=desired-smoothed;smoothed=Math.abs(gap)<1/60?desired:smoothed+gap*(1-Math.exp(-dt/85));seek();
-  if(Math.abs(desired-smoothed)>1/60)schedule();
+ const stage=section.querySelector('.journey-stage');
+ const events={signal:abort.signal};
+ let frame=0,near=false,previous=-1,last=0,position=0,target=0,dirty=true;
+ function schedule(){
+  if(near&&!frame&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(draw);
  }
- function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
- video.addEventListener('loadedmetadata',()=>{ready=true;schedule()},{signal:abort.signal});
- video.addEventListener('seeked',seek,{signal:abort.signal});
- video.addEventListener('error',()=>{section.classList.add('journey-failed');section.querySelector('.journey-error').hidden=false;},{signal:abort.signal});
- addEventListener('scroll',schedule,{passive:true,signal:abort.signal});addEventListener('resize',schedule,{passive:true,signal:abort.signal});
- motion.addEventListener('change',schedule,{signal:abort.signal});
- const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){load();schedule();}},{rootMargin:'100% 0px'});observer.observe(section);draw();
- return ()=>{destroyed=true;cancelAnimationFrame(frame);abort.abort();observer.disconnect();video.pause();video.removeAttribute('src');video.load();};
+ function measure(){dirty=true;schedule()}
+ function draw(time){
+  frame=0;
+  if(!near||motion.matches)return;
+  if(dirty){
+   const rect=section.getBoundingClientRect();
+   target=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-stage.offsetHeight)));
+   dirty=false;
+  }
+  const dt=Math.min(80,time-last);
+  last=time;
+  position+=(target-position)*(1-Math.exp(-dt/48));
+  if(Math.abs(target-position)<.0005)position=target;
+  const index=chapters.findLastIndex(([start])=>position>=start);
+  if(index!==previous){
+   previous=index;
+   label.textContent=chapters[index][1];
+   counter.textContent=`0${index+1} / 06`;
+   section.classList.toggle('journey-light',index>=3);
+   label.animate?.([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],260);
+  }
+  meter.style.transform=`scaleX(${position})`;
+  // Keep just one seek in flight. Drop obsolete frames during a fast swipe.
+  if(video.readyState>=1&&!video.seeking){
+   const desired=Math.min(video.duration-1/30,Math.round(position*video.duration*30)/30);
+   if(Math.abs(desired-video.currentTime)>.016)video.currentTime=desired;
+  }
+  if(position!==target)schedule();
+ }
+ function activate(){
+  if(!near||motion.matches)return;
+  if(!video.hasAttribute('src')){
+   video.preload='auto';
+   video.src=matchMedia('(max-width: 800px)').matches||navigator.connection?.saveData?video.dataset.small:video.dataset.src;
+  }
+  measure();
+ }
+ for(const event of ['loadedmetadata','seeked'])video.addEventListener(event,schedule,events);
+ video.addEventListener('error',()=>{
+  section.classList.add('journey-failed');
+  section.querySelector('.journey-error').hidden=false;
+ },events);
+ addEventListener('scroll',measure,{passive:true,...events});
+ addEventListener('resize',measure,events);
+ document.addEventListener('visibilitychange',measure,events);
+ motion.addEventListener('change',activate,events);
+ const observer=new IntersectionObserver(([entry])=>{
+  near=entry.isIntersecting;
+  if(near)activate();
+ },{rootMargin:'240px 0px'});
+ observer.observe(section);
+ return ()=>{cancelAnimationFrame(frame);abort.abort();observer.disconnect();video.removeAttribute('src');video.load()};
 }
