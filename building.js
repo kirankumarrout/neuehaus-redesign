@@ -6,8 +6,8 @@ function createBuildingScene(host){
  const control={
   zoom(delta){state.zoom=Math.min(1.6,Math.max(.85,state.zoom+delta));api?.refresh()},
   view(index){
-   const [yaw,tilt]=[[0,.47],[Math.atan2(.53,.68)-.23,.065],[-.3,1.26]][index];
-   Object.assign(state,{yaw,tilt,orbit:index===0,zoom:1});
+   const [yaw,tilt]=[[0,.47],[Math.atan2(.53,.68)-.23,.065],[-.3,1.26],[.94,.16]][index];
+   Object.assign(state,{yaw,tilt,orbit:index===0,zoom:index===3?1.08:1});
    api?.stop();api?.refresh();
   },
   setActive(v){state.active=v;api?.refresh()},setPaused(v){state.paused=v;api?.refresh()},setRoof(v){state.roof=v;api?.refresh()},setWarm(v){state.warm=v;api?.refresh()},setWireframe(v){state.wire=v;api?.wire(v)},rotate(v){state.yaw+=v;api?.refresh()},reset(){Object.assign(state,{roof:0,warm:0,wire:false,yaw:0,zoom:1,tilt:.47,orbit:true});api?.stop();api?.wire(false);api?.refresh()},destroy(){dead=true;abort.abort();api?.destroy()}};
@@ -41,56 +41,105 @@ function createBuildingScene(host){
  glass.emissiveMap=glass.map;glass.emissive.set(0xffa34b);glass.emissiveIntensity=0;
  const materials=[lantern,brass,stone,trim,paving,wood,metal,glass,grass,leaf,dark];
  function box(x,y,z,w,h,d,mat=stone,parent=world){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
- box(0,-.25,0,9,.12,8,metal);box(0,-.13,0,9,.13,8,paving);box(0,0,-.64,6.8,.2,4.12,trim);
- // Three connected two-storey volumes, with a recessed central entry.
- box(-2.15,.2,-.7,2.3,3.8,3.8);box(2.15,.2,-.7,2.3,3.8,3.8);box(0,.2,-1.25,2,4.15,2.7);
- box(0,.2,.13,1.45,3.55,.08,dark);box(0,.2,.21,.8,2.15,.10,wood);box(.29,1.02,.28,.025,.55,.025,trim);
- function windowBay(x,y,z,w,h){box(x,y,z,w,h,.055,glass);for(const dx of [-w/2,0,w/2])box(x+dx,y,z+.05,.035,h,.08,metal);for(const dy of [0,h])box(x,y+dy,z+.05,w,.035,.08,metal);box(x,y-.05,z+.07,w+.18,.065,.18,trim);box(x,y+h*.72,z+.04,w,.023,.065,metal)}
- for(const x of [-2.15,2.15]){windowBay(x,.43,1.215,1.48,1.35);windowBay(x,2.1,1.215,1.48,1.35);box(x,1.82,1.31,1.77,.13,.22,trim);for(const dx of [-1,1])box(x+dx*.99,.2,1.35,.16,3.9,.35,trim);box(x,3.92,1.35,2.15,.18,.35,trim)}
- for(const x of [-.97,.97]){box(x,.2,.65,.21,4.05,.38,trim);box(x*1.15,.2,.51,.075,4.2,.2,trim)}box(0,4.15,.65,2.3,.2,.38,trim);
- for(let i=0;i<14;i++)box(-.87+i*.135,3.64,.86,.035,.47,.10,wood);
- box(0,3.63,.45,2,.48,.77,wood);
- box(0,2.4,.21,1.38,1.22,.05,glass);
- for(const x of [-.46,.46])box(x,.2,.26,.045,3.44,.06,brass);
- for(const x of [-.96,.96])box(x,1.28,.87,.05,.58,.04,lantern);
- for(const x of [-2.15,2.15]){
-  box(x,.2,1.57,1.78,.23,.42,stone);
-  box(x,.43,1.57,1.65,.03,.35,dark);
-  for(let j=0;j<19;j++)box(x-.76+j*.084,.45,1.54+random()*.12,.072,.08+random()*.14,.12,leaf);
-  for(const y of [.48,2.18])windowBayRear(x,y);
+ // Pool House. Slabs and partitions are separate from the removable canopy.
+ const water=new T.MeshPhysicalMaterial({color:0x397f83,roughness:.16,clearcoat:1,metalness:.16});
+ const linen=new T.MeshStandardMaterial({color:0xd7b99a,roughness:.95});
+ const shrub=new T.MeshStandardMaterial({color:0x87935d,roughness:1});
+ materials.push(water,linen,shrub);
+ glass.transparent=true;glass.opacity=.49;glass.depthWrite=false;glass.side=T.DoubleSide;
+ box(0,-.25,0,9.6,.16,7.8,metal);
+ box(0,-.09,0,9.6,.09,7.8,paving);
+ box(0,0,-.96,9.56,.06,5.84,grass);
+ // Travertine terrace, coping, water and arrival steps.
+ box(0,.06,-.71,7.9,.19,4.92,stone);
+ box(-1.04,.02,2.76,5.74,.18,2.12,trim);
+ box(-1.04,.2,2.76,5.48,.018,1.87,water);
+ for(let i=0;i<64;i++){
+  const x=random()*5.12-3.62,z=1.88+random()*1.72;
+  box(x,.219,z,.035+random()*.13,.003,.009,trim);
  }
- function windowBayRear(x,y){
-  box(x,y,-2.62,1.6,1.28,.06,glass);
-  for(const dx of [-.8,0,.8])box(x+dx,y,-2.66,.04,1.28,.065,metal);
-  box(x,y-.055,-2.67,1.78,.06,.17,trim);
+ for(let j=0;j<5;j++)box(2.91,.008,1.98+j*.408,1.87,.24-j*.045,.388,stone);
+ for(let j=0;j<32;j++)box(-.05+j*.12,.25,1.08,.11,.026,1.32,wood);
+ function glazing(x,y,z,width,height,n,side=false){
+  const run=(offset,base,w,h,d,mat)=>side?
+   box(x,base,z+offset,d,h,w,mat):box(x+offset,base,z,w,h,d,mat);
+  for(let i=0;i<n;i++)run((i+.5)*width/n-width/2,y,width/n-.028,height,.018,glass);
+  for(let i=0;i<=n;i++)run(i*width/n-width/2,y,.038,height,.065,metal);
+  for(const base of [y,y+height-.04])run(0,base,width,.04,.07,metal);
  }
- box(0,.23,-2.62,1.22,3.52,.06,glass);
- for(let j=-4;j<=4;j++)box(j*.15,.22,-2.72,.045,3.64,.14,wood);
- // Side windows and shallow reveals.
- for(const side of [-1,1])for(const z of [-1.5,0])for(const y of [.5,2.2]){box(side*3.31,y,z,.035,1.15,.8,glass);for(const dz of [-.4,0,.4])box(side*3.35,y,z+dz,.08,1.15,.035,metal);box(side*3.33,y-.06,z,.09,.07,1,trim)}
- // Removable roof plate with parapets and fine cornice shadows.
- for(const x of [-2.15,0,2.15]){const w=x===0?2.3:2.55,top=x===0?4.35:4.1;box(x,top-.1,-.65,w-.09,.1,3.94,paving);box(x,top,-.65,w,.16,4.02,trim,roofGroup);for(const z of [-2.6,1.3])box(x,top+.16,z,w,.17,.1,stone,roofGroup);for(const dx of [-w/2,w/2])box(x+dx,top+.16,-.65,.1,.17,4,stone,roofGroup)}
- // Courtyard paving, planted beds and entrance stairs.
- for(let x=-4;x<4;x+=.65)for(let z=1.65;z<3.7;z+=.65)box(x,.006,z,.62,.025,.62,paving);
- for(let i=0;i<4;i++)box(0,.02+i*.045,2.18-i*.22,1.8,.06,.26,trim);
- for(const x of [-2.3,2.3]){box(x,.04,2.85,1.8,.035,.95,grass);for(let i=0;i<6;i++){const bush=new T.Mesh(new T.SphereGeometry(.18+random()*.08,8,6),leaf);bush.position.set(x-.7+i*.28,.23,2.7+random()*.3);bush.scale.y=.7;world.add(bush);bush.castShadow=true}}
- function palm(x,z,h){const trunk=new T.Mesh(new T.CylinderGeometry(.05,.085,h,8),wood);trunk.position.set(x,h/2,z);trunk.castShadow=true;world.add(trunk);for(let j=0;j<8;j++){const a=j*Math.PI/4;const curve=new T.QuadraticBezierCurve3(new T.Vector3(x,h,z),new T.Vector3(x+Math.cos(a)*.5,h+.4,z+Math.sin(a)*.5),new T.Vector3(x+Math.cos(a)*1.1,h-.25,z+Math.sin(a)*1.1));const frond=new T.Mesh(new T.TubeGeometry(curve,10,.04,4,false),leaf);world.add(frond);for(let k=2;k<9;k++){const t=k/10,p=curve.getPoint(t);for(const dir of [-1,1]){const shape=new T.Mesh(new T.ConeGeometry(.09,.55*(1-t)+.2,3),leaf);shape.position.copy(p);shape.rotation.set(Math.PI/3,a+dir*.7,dir*.9);world.add(shape)}}}}
- palm(-3.8,-1.8,3.4);palm(3.8,-2.2,3.7);
- // Recessed window heads, fluted entrance piers and low courtyard lights.
- for(const sign of [-1,1]){
-  for(let j=-2;j<=2;j++)box(sign*.96+j*.035,.22,.848,.014,3.39,.024,stone);
-  for(const y of [1.79,3.46])box(sign*2.15,y,1.33,1.68,.055,.26,stone);
-  for(const z of [2.4,3.38]){
-   box(sign*1.24,.035,z,.09,.29,.09,metal);
-   box(sign*1.24,.325,z,.082,.09,.082,lantern);
-   box(sign*1.24,.415,z,.1,.025,.1,metal);
+ // Open living level with a solid stair core and screened entrance.
+ box(-.1,.25,-2.65,6.9,1.69,.17,stone);
+ box(-3.5,.25,-1.1,.16,1.69,3.18,stone);
+ box(1.8,.25,-1.17,.13,1.69,3.08,wood);
+ glazing(-.85,.25,.42,5.3,1.68,6);
+ glazing(3.33,.25,-1.16,3.02,1.68,4,true);
+ box(2.61,.25,-.08,1.46,1.7,.14,wood);
+ box(2.87,.8,.01,.035,.68,.04,brass);
+ for(let j=0;j<11;j++)box(1.33+j*.061,.25,.57,.03,1.7,.22,wood);
+ for(const x of [-3.54,3.4])box(x,.25,1.14,.1,1.72,.11,metal);
+ for(let i=0;i<7;i++)box(-2.9+i*.75,.25,-2.42,.66,.8,.41,wood);
+ box(-.65,1.05,-2.42,5.22,.04,.46,trim);
+ box(-1.28,.25,-1.62,2.25,.37,.66,linen);
+ box(-1.28,.62,-1.88,2.25,.24,.15,linen);
+ box(-1.31,.25,-.62,1.13,.22,.52,wood);
+ // Deep cantilever, timber soffit and staggered upper suite.
+ box(.04,1.93,-.54,7.94,.08,4.3,wood);
+ box(.04,2.01,-.54,8.03,.21,4.4,trim);
+ box(-.12,2.22,-2.43,6.98,1.56,.15,stone);
+ box(-3.55,2.22,-.87,.17,1.56,3.2,trim);
+ box(-1.12,2.22,-.89,.14,1.56,3.16,stone);
+ box(1.63,2.22,-1.48,.13,1.56,1.9,wood);
+ box(2.47,2.22,-.51,1.78,1.56,.12,wood);
+ glazing(-.08,2.22,.64,6.96,1.56,8);
+ glazing(3.42,2.22,-.84,3,1.56,4,true);
+ for(const x of [-2.36,.18]){
+  box(x,2.22,-1.42,1.66,.22,1.76,wood);
+  box(x,2.44,-1.42,1.62,.16,1.74,trim);
+  for(const offset of [-.4,.4])box(x+offset,2.6,-2,.62,.11,.29,linen);
+ }
+ for(let i=0;i<22;i++)box(-3.52+i*.119,2.22,.92,.057,1.6,.36,wood);
+ for(let i=0;i<9;i++)box(3.62,2.22,-2.22+i*.14,.27,1.6,.061,wood);
+ box(-3.74,2.22,-.44,.38,1.62,4.23,trim);
+ box(3.82,2.22,-.44,.32,1.62,4.23,trim);
+ box(1.3,2.22,1.53,4.65,.52,.026,glass);
+ box(1.3,2.74,1.53,4.65,.025,.045,metal);
+ for(const x of [-1,.15,1.32,2.48,3.62])box(x,2.22,1.53,.022,.52,.045,metal);
+ box(0,3.78,-.48,7.95,.068,4.19,wood,roofGroup);
+ box(0,3.848,-.48,8.04,.195,4.32,trim,roofGroup);
+ box(-.39,4.043,-.81,6.94,.07,3.04,paving,roofGroup);
+ for(let j=0;j<14;j++)box(-3.03+j*.153,4.113,-.98,.072,.067,2.33,wood,roofGroup);
+ for(const z of [-2.57,1.62])box(0,4.04,z,7.99,.09,.072,trim,roofGroup);
+ for(const x of [-3.97,3.97])box(x,4.04,-.48,.07,.09,4.26,trim,roofGroup);
+ for(let j=0;j<9;j++){
+  box(-3.36+j*.82,1.9,1.28,.11,.03,.11,lantern);
+  box(-3.36+j*.82,3.75,1.28,.11,.03,.11,lantern,roofGroup);
+ }
+ // Planters, garden trees and poolside recliners.
+ for(const x of [-2.87,-1.91]){
+  box(x,.25,1.1,.64,.12,1.12,wood);
+  box(x,.37,1.1,.6,.08,1.12,trim);
+  box(x,.49,.77,.6,.09,.5,linen).rotation.x=.51;
+ }
+ function canopy(x,y,z,r,mat){
+  const m=new T.Mesh(new T.SphereGeometry(r,8,6),mat);
+  m.position.set(x,y,z);m.scale.y=.8;world.add(m);
+ }
+ function tree(x,z,h){
+  box(x,.06,z,.082,h,.082,wood);
+  for(let j=0;j<28;j++){
+   const a=j*2.4,r=random()*.58;
+   canopy(x+Math.sin(a)*r,h+random()*.73-r*.43,z+r*Math.cos(a),.17+random()*.27,j%4?leaf:shrub);
   }
-  for(let i=0;i<8;i++)box(sign*3.91,.01,-3.25+i*.6,.87,.021,.57,paving);
-  box(sign*2.25,.01,-3.34,3.7,.12,.84,grass);
-  for(let i=0;i<24;i++)box(sign*(.55+i*.147),.13,-3.4,.15,.18+random()*.27,.38,leaf);
-  for(let i=0;i<9;i++)box(sign*(1.24+i*.232),4.28,-.55,.213,.018,3.52,paving,roofGroup);
  }
- for(let i=-3;i<=3;i++)box(i*.22,3.603,.59,.12,.027,.12,lantern);
+ tree(-4.2,1.22,2.07);tree(4.17,-2.18,2.74);tree(-4.06,-2.36,3.2);
+ for(const sign of [-1,1]){
+  box(sign*4.34,.008,1.77,.77,.12,4.06,grass);
+  for(let i=0;i<28;i++)canopy(sign*(4.19+random()*.31),.23,3.6-i*.14,.15+random()*.16,i%3?leaf:shrub);
+  for(const z of [1.9,3.29]){
+   box(sign*4.02,.12,z,.081,.44,.08,metal);
+   box(sign*4.02,.56,z,.081,.12,.08,lantern);
+  }
+ }
  // Batch static parts by finish, keeping the lifting roof independent.
  function batch(parent){
   const groups=new Map();
@@ -108,7 +157,7 @@ function createBuildingScene(host){
    const geometry=new T.BufferGeometry();
    for(const [name,values] of Object.entries(attrs))geometry.setAttribute(name,new T.Float32BufferAttribute(values,name==='uv'?2:3));
    const mesh=new T.Mesh(geometry,finish);
-   mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+   mesh.castShadow=finish!==glass;mesh.receiveShadow=true;parent.add(mesh);
   }
  }
  batch(world);batch(roofGroup);
@@ -128,15 +177,15 @@ function createBuildingScene(host){
   const ease=state.paused?1:1-Math.exp(-(drag===null?8:22)*dt);
   yaw+=(state.yaw-yaw)*ease;roof+=(state.roof-roof)*ease;warm+=(state.warm-warm)*ease;
   tilt+=(state.tilt-tilt)*ease;zoom+=(state.zoom-zoom)*ease;
-  const radius=distance/zoom,horizontal=radius*Math.cos(tilt);
+  const radius=distance*(1+.075*roof)/zoom,horizontal=radius*Math.cos(tilt);
   camera.position.set(horizontal*.615,1.7+radius*Math.sin(tilt),horizontal*.789);
   camera.lookAt(0,1.7,0);
   world.rotation.y=yaw+.23+(state.orbit?Math.sin(phase*.25)*.09:0);
-  roofGroup.position.y=roof*1.1;
+  roofGroup.position.y=roof*1.42;
   sun.color.set(0xfff1dd).lerp(amber,warm*.85);
   sun.position.set(-6+warm*4,10-warm*6,7);sky.intensity=2.15-warm*1.51;
   sun.intensity=3.5-2.8*warm;fill.intensity=1-.54*warm;
-  glass.emissiveIntensity=warm*2.55;lantern.emissiveIntensity=warm*4.5;
+  glass.emissiveIntensity=warm*3.1;lantern.emissiveIntensity=warm*4.5;
   if(Math.abs(shadowAngle-world.rotation.y)>.012||Math.abs(shadowRoof-roof)>.015||Math.abs(shadowWarm-warm)>.015){
    renderer.shadowMap.needsUpdate=true;
    shadowAngle=world.rotation.y;shadowRoof=roof;shadowWarm=warm;
@@ -147,7 +196,7 @@ function createBuildingScene(host){
     Math.abs(state.warm-warm)+Math.abs(state.roof-roof)>.0001))refresh();
  }
  function refresh(){if(!frame&&!dead&&state.active&&inView&&!document.hidden)frame=requestAnimationFrame(tick)}
- const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.4,20.6/camera.aspect);camera.updateProjectionMatrix();refresh()};
+ const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.8,21.4/camera.aspect);camera.updateProjectionMatrix();refresh()};
  const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()});visibility.observe(host);
  const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
  api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove()}};
