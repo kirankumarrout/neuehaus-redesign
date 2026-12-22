@@ -17,9 +17,9 @@ function createBuildingScene(host){
  let renderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{host.classList.add('model-unavailable');return}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=T.SRGBColorSpace;host.append(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,100);camera.position.set(10,8,12);camera.lookAt(0,1.4,0);
- const world=new T.Group(),roofGroup=new T.Group();scene.add(world);world.add(roofGroup);
+ const world=new T.Group(),roofGroup=new T.Group(),upperGroup=new T.Group();scene.add(world);world.add(roofGroup,upperGroup);
  const sky=new T.HemisphereLight(0xeaf2ff,0x76745b,2.4);scene.add(sky);
- const sun=new T.DirectionalLight(0xfff1dd,3.5);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<700?512:1024,innerWidth<700?512:1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;scene.add(sun);
+ const sun=new T.DirectionalLight(0xfff1dd,3.5);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<700?512:1024,innerWidth<700?512:1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.radius=3;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;scene.add(sun);
  const fill=new T.DirectionalLight(0xe0ebff,1);fill.position.set(7,5,-4);scene.add(fill);
  let seed=42;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  function texture(base,grain){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);for(let i=0;i<12000;i++){g.fillStyle=`rgba(70,61,42,${random()*.09})`;g.fillRect(random()*256,random()*256,grain?1+random()*8:1,1)}if(grain){g.strokeStyle='#9f967a25';for(let i=0;i<20;i++){g.beginPath();g.moveTo(0,i*14);g.bezierCurveTo(70,i*14-5,170,i*14+6,256,i*14);g.stroke()}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);return t}
@@ -40,7 +40,11 @@ function createBuildingScene(host){
  const lantern=new T.MeshStandardMaterial({color:0xd7c096,emissive:0xffb15a,emissiveIntensity:0});
  glass.emissiveMap=glass.map;glass.emissive.set(0xffa34b);glass.emissiveIntensity=0;
  const materials=[lantern,brass,stone,trim,paving,wood,metal,glass,grass,leaf,dark];
- function box(x,y,z,w,h,d,mat=stone,parent=world){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+ const envScene=new T.Scene();envScene.background=new T.Color(0x9da9b0);
+ const panels=[];for(const [x,y,z,w,h,color] of [[-5,5,3,6,4,0xfff3df],[5,3,-4,4,5,0xd6e7ff],[0,7,0,8,5,0xffffff]]){const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}));panel.position.set(x,y,z);panel.lookAt(0,0,0);envScene.add(panel);panels.push(panel)}
+ const pmrem=new T.PMREMGenerator(renderer);const environment=pmrem.fromScene(envScene,.08);scene.environment=environment.texture;pmrem.dispose();panels.forEach(p=>{p.geometry.dispose();p.material.dispose()});
+ glass.envMapIntensity=1.1;metal.envMapIntensity=.8;
+ function box(x,y,z,w,h,d,mat=stone,parent=(y>=1.93&&y<3.78?upperGroup:world)){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
  // Pool House. Slabs and partitions are separate from the removable canopy.
  const water=new T.MeshPhysicalMaterial({color:0x397f83,roughness:.16,clearcoat:1,metalness:.16});
  const linen=new T.MeshStandardMaterial({color:0xd7b99a,roughness:.95});
@@ -160,7 +164,7 @@ function createBuildingScene(host){
    mesh.castShadow=finish!==glass;mesh.receiveShadow=true;parent.add(mesh);
   }
  }
- batch(world);batch(roofGroup);
+ batch(world);batch(upperGroup);batch(roofGroup);
  const ground=new T.Mesh(new T.PlaneGeometry(35,35),new T.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=-.26;ground.receiveShadow=true;scene.add(ground);
  let distance=20,tilt=.47,zoom=1;
  let frame=0,last=0,phase=0,yaw=state.yaw,roof=0,warm=0,inView=true,drag=null,velocity=0;
@@ -177,11 +181,11 @@ function createBuildingScene(host){
   const ease=state.paused?1:1-Math.exp(-(drag===null?8:22)*dt);
   yaw+=(state.yaw-yaw)*ease;roof+=(state.roof-roof)*ease;warm+=(state.warm-warm)*ease;
   tilt+=(state.tilt-tilt)*ease;zoom+=(state.zoom-zoom)*ease;
-  const radius=distance*(1+.075*roof)/zoom,horizontal=radius*Math.cos(tilt);
+  const radius=distance*(1+.19*roof)/zoom,horizontal=radius*Math.cos(tilt);
   camera.position.set(horizontal*.615,1.7+radius*Math.sin(tilt),horizontal*.789);
-  camera.lookAt(0,1.7,0);
+  camera.lookAt(0,1.7+roof*.55,0);
   world.rotation.y=yaw+.23+(state.orbit?Math.sin(phase*.25)*.09:0);
-  roofGroup.position.y=roof*1.42;
+  upperGroup.position.y=roof*.85;roofGroup.position.y=roof*2.15;
   sun.color.set(0xfff1dd).lerp(amber,warm*.85);
   sun.position.set(-6+warm*4,10-warm*6,7);sky.intensity=2.15-warm*1.51;
   sun.intensity=3.5-2.8*warm;fill.intensity=1-.54*warm;
@@ -199,7 +203,7 @@ function createBuildingScene(host){
  const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.8,21.4/camera.aspect);camera.updateProjectionMatrix();refresh()};
  const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()});visibility.observe(host);
  const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
- api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());renderer.dispose();renderer.domElement.remove()}};
+ api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove()}};
  if(fallback)fallback.hidden=true;host.classList.add('model-ready');resize();api.wire(state.wire);
  }).catch(()=>{if(!dead)host.classList.add('model-unavailable')});
  return control;
