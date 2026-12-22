@@ -410,3 +410,42 @@ em{font-family:var(--serif);font-weight:400;letter-spacing:-.035em;font-size:1.0
  #image-caption{font-size:11px}
 }
 @media(max-width:360px){.genre{display:none}.descriptor{font-size:13px}.descriptor span{font-size:11px}}
+
+
+/* Neuehaus 3.0 — Phase 01: architectural editorial foundation */
+:root{--ink:#171917;--paper:#f5f2eb;--line:#17191730;--muted:#555d50;--bronze:#80603e;--stone:#d8d3c9;--pad:clamp(24px,5vw,112px);--gap:clamp(20px,2.5vw,48px);--nav:88px;--mast:clamp(160px,15vw,270px)}
+body{font-size:16px;line-height:1.65}
+h1,h2,.footer-cta,.menu nav{font-family:var(--serif);font-weight:400;letter-spacing:-.035em;line-height:.99}
+h3{font-weight:500;letter-spacing:-.035em}
+.masthead h1{font-family:Instrument,sans-serif;font-weight:500;font-size:clamp(90px,13vw,245px);letter-spacing:-.075em}
+.descriptor{font-size:clamp(17px,1.65vw,32px);letter-spacing:-.035em}
+.eyebrow,.footer-label,.legal,.filters button,.hero-view-controls,.scene-tools,.model-controls,.viewpoints{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;letter-spacing:.08em}
+.header .brand span{display:inline}
+.header nav{gap:clamp(20px,3vw,48px)}
+.header .contact-link,.form .submit,.model-controls button,.plate-tools,.viewpoints{border-radius:0}
+.header .contact-link{min-height:44px;padding-inline:18px}
+.menu{background:var(--ink)}
+.menu nav a{padding-block:18px}
+.section{padding-block:clamp(80px,10vw,180px)}
+.section-top{gap:clamp(24px,5vw,100px);margin-bottom:clamp(32px,5vw,90px)}
+.section-top h2{font-size:clamp(56px,7.5vw,144px)}
+.section-top p:not(.eyebrow){color:var(--muted);max-width:34ch}
+.page-head h1{font-size:clamp(72px,10vw,180px)}
+.studio-strip,.studio-layout,.contact-info{background:#e7e2d8}
+.studio-strip,.studio-layout{padding:var(--pad);gap:clamp(30px,6vw,120px)}
+.image-wrap{background:var(--stone)}
+.image-label{font-family:var(--serif);font-size:clamp(26px,2.6vw,48px);letter-spacing:-.02em;padding-block:20px}
+.image-label small,.genre{font-family:Instrument,sans-serif;letter-spacing:.09em}
+.expand{border-radius:0}
+.filters{border-color:var(--line)}
+.filters .active{color:var(--bronze)}
+.spatial{background:var(--ink);padding-block:clamp(70px,8vw,150px)}
+.site-footer{background:var(--ink)}
+.footer-cta{font-size:clamp(64px,9vw,175px)}
+.footer-cta-icon{border-radius:0}
+.form .submit:hover{background:#343b32}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #9b7955;outline-offset:5px}
+::selection{background:#d8d3c9;color:#171917}
+@media(max-width:1000px){.header nav{display:none}.studio-strip,.studio-layout{padding-block:60px}.section-top h2{font-size:clamp(48px,8vw,100px)}}
+@media(max-width:700px){:root{--pad:5vw;--nav:68px;--mast:35vw}.header:not(.inner) .brand span{display:none}.header .contact-link{padding-inline:10px;min-height:44px}.header-right{gap:12px}.masthead h1{font-size:21vw}.descriptor{font-size:15px}.section{padding-block:64px}.section-top h2,.page-head h1{font-size:clamp(44px,13vw,84px)}.section-top{gap:16px;margin-bottom:32px}.image-label{font-size:28px;padding-block:14px}.studio-strip,.studio-layout{padding-block:48px}.spatial{padding-block:64px}.footer-cta{font-size:12vw}.model-controls{flex-wrap:wrap}.hero-view-controls,.scene-tools,.viewpoints,.model-controls{font-size:10px;letter-spacing:.035em}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
