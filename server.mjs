@@ -3,14 +3,15 @@ import {createReadStream} from "node:fs";
 import {stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('.',import.meta.url));
+const root=fileURLToPath(new URL('./dist',import.meta.url));
 const types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'};
 const port=Number(process.env.PORT||3000);
 http.createServer(async(req,res)=>{
  try{
   const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-  const file=path.resolve(root,'.'+(route==='/'?'/index.html':route));
+  let file=path.resolve(root,'.'+route);
   if(file!==root&&!file.startsWith(root+path.sep))throw new Error('Invalid path');
+  if((await stat(file)).isDirectory())file=path.join(file,'index.html');
   const info=await stat(file);
   if(!info.isFile())throw new Error('Missing file');
   const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes'};

@@ -2,8 +2,17 @@ import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
 const routes=['','work/','project/affluence/','studio/','expertise/','contact/'];
 const titles=new Set();
+const revision=(await readFile(new URL('./dist/release.txt',import.meta.url),'utf8')).trim();
 for(const route of routes){
  const html=await readFile(new URL('./dist/'+route+'index.html',import.meta.url),'utf8');
+ assert(html.includes('data-route="'+('/'+route).replace(/(.+)\/$/,'$1')+'"'),'Incorrect prerendered route: '+route);
+ assert.equal(html.match(/id="layers"/g)?.length,1,'Expected one model room: '+route);
+ for(const file of ['app.js','styles.css','building.js','journey.js','hero.js','data.js']){
+  assert(html.includes('"'+file+'?v='+revision+'"'),'Outdated reference: '+file);
+  await access(new URL('./dist/'+file,import.meta.url));
+ }
+ if(!route)assert(html.includes('class="cover-title"')&&html.includes('class="journey-film"'));
+ if(route==='work/')assert.equal(html.match(/data-gallery=/g)?.length,10);
  const title=html.match(/<title>(.*?)<\/title>/)?.[1];
  assert(title&&!titles.has(title),'Missing or duplicate title: '+route);titles.add(title);
  assert(/<main[^>]*>[\s\S]*?<h1\b/.test(html),'Missing heading: '+route);
