@@ -457,3 +457,6 @@ h3{font-weight:500;letter-spacing:-.035em}
 @media(max-width:800px){.masthead{flex-wrap:wrap;align-items:flex-start}.masthead>div{min-width:0}.masthead .descriptor{max-width:100%!important}.hero-bottom{flex-wrap:wrap;gap:12px}.hero-view-controls,.scene-tools,.viewpoints,.filters{flex-wrap:wrap}.hero-view-controls button,.scene-tools button,.viewpoints button,.filters button,.model-controls button{min-height:44px}.gallery-row{display:grid;grid-template-columns:minmax(0,1fr)}.gallery-card{width:100%;min-width:0}.image-label{flex-wrap:wrap}.form-row{grid-template-columns:minmax(0,1fr);gap:16px}.form input,.form select,.form textarea{font-size:16px}.footer-detail{overflow-wrap:anywhere}.footer-model-stage,.model-stage,.hero-scene{touch-action:pan-y}.expertise-panel{gap:24px}.cursor{display:none!important}}
 @media(pointer:coarse){.gallery-card:is(:hover,:focus-visible) img{transform:none}.cursor{display:none!important}}
 @media(prefers-reduced-motion:reduce){.gallery-card img,.expertise-panel,.reveal{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+
+/* Keep server-rendered content readable before JavaScript initializes. */
+html:not(.js-ready) .reveal{opacity:1;transform:none}

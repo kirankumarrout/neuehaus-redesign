@@ -10,7 +10,7 @@ http.createServer(async(req,res)=>{
  try{
   const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const file=path.resolve(root,'.'+(route==='/'?'/index.html':route));
-  if(!file.startsWith(root))throw new Error('Invalid path');
+  if(file!==root&&!file.startsWith(root+path.sep))throw new Error('Invalid path');
   const info=await stat(file);
   if(!info.isFile())throw new Error('Missing file');
   const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes'};

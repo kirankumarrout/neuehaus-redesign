@@ -21,6 +21,7 @@ for(const [route,[title,description]] of Object.entries(metadata)){
  .replace(/(<meta property="og:title" content=")[^"]*"/,'$1'+esc(title)+'"')
  .replace(/(<meta property="og:description" content=")[^"]*"/,'$1'+esc(description)+'"')
  .replace(/<main id="main" tabindex="-1">[\s\S]*?<\/main>/,()=>'<main id="main" tabindex="-1">'+markup+'</main>')
+ .replace(/href="#(main|intro|selected-work)"/g,(_,id)=>'href="'+path+'#'+id+'"')
  .replace(/href="#\/(work|studio|expertise|contact|project\/affluence)?"/g,(_,p)=>'href="/'+(p?p+'/':'')+'"');
  const dir=new URL('.'+path,dist);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),html);
 }

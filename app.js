@@ -74,18 +74,18 @@ $$('#menu a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menu').hidden){menu(false);$('.menu-toggle').focus()}if(e.key==='Tab'&&!$('#menu').hidden){const nodes=[$('.menu-toggle'),...$$('#menu a')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 function render(){
  const path=location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'')||'/';
- const hash=location.hash.slice(1)|| (pages[path]?path:'/');
- if(hash==='main'&&main.children.length){main.focus({preventScroll:true});return}
- if(['intro','selected-work'].includes(hash)&&$('.hero',main))return;
+ const fragment=location.hash.slice(1);const hash=fragment.startsWith('/')?fragment:(pages[path]?path:'/');
+ if(fragment==='main'&&main.children.length){main.focus({preventScroll:true});return}
+ if(['intro','selected-work'].includes(fragment)&&$('.hero',main)){document.getElementById(fragment)?.scrollIntoView();return;}
  if($('#lightbox').open)$('#lightbox').close();
  const [route,query]=hash.startsWith('/')?hash.split('?'):['/'];
  disposeHero();disposeBuilding();disposeJourney();disposeHero=()=>{};disposeBuilding=()=>{};menu(false);main.innerHTML=pages[route]?pages[route]():`<section class="not-found"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>A different path.</h1><p>The page you’re looking for isn’t here.</p>${link('Return home','')}</section>`;
  if(document.querySelector('base')){main.querySelectorAll('a[href^="#/"]').forEach(a=>{const target=a.getAttribute('href').slice(1);a.setAttribute('href',target==='/'?'/':target+'/')});main.querySelectorAll('a[href="#intro"],a[href="#selected-work"]').forEach(a=>a.href=location.pathname+a.getAttribute('href'));}
  $('.header').classList.toggle('inner',route!=='/');main.dataset.page=route.slice(1)||'home';
- $$('header nav a').forEach(a=>{a.removeAttribute('aria-current');if(a.hash.split('?')[0]===`#${route}`)a.setAttribute('aria-current','page')});
- const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar","Neuehaus is an architecture, interiors, engineering and landscape design studio in Bhubaneswar, Odisha, India."],"/work":["Architectural Portfolio | Neuehaus","Explore original architectural and interior photographs from Neuehaus, including The Affluence residential project."],"/project/affluence":["The Affluence | Residential Architecture in Odisha | Neuehaus","Explore The Affluence, a two-storey residence in Odisha completed in 2020, through exterior and interior photography."],"/studio":["Architecture Studio in Bhubaneswar | Neuehaus","Meet the Neuehaus design practice and explore its integrated approach to architecture, interiors, engineering and landscape."],"/expertise":["Architecture, Interiors, Engineering & Landscape | Neuehaus","Explore four design disciplines at Neuehaus and discuss your architectural project with the Bhubaneswar studio."],"/contact":["Contact Neuehaus | Architecture Studio in Bhubaneswar","Contact Neuehaus at B.C Complex, Cuttack Road, Bhubaneswar, Odisha, to discuss your architectural project."]};const entry=metadata[route]||['Page not found | Neuehaus','Explore the Neuehaus architectural portfolio.'];document.title=entry[0];document.querySelector('meta[name="description"]').content=entry[1];document.querySelector('meta[property="og:title"]').content=entry[0];document.querySelector('meta[property="og:description"]').content=entry[1];const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=new URL(route==='/'?'/':route+'/',location.origin).href;
+ $$('header nav a').forEach(a=>{a.removeAttribute('aria-current');if(a.hash.split('?')[0]===`#${route}`||(!a.hash&&a.pathname.replace(/\/$/,'')===(route==='/'?'':route)))a.setAttribute('aria-current','page')});
+ const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar","Neuehaus is an architecture, interiors, engineering and landscape design studio in Bhubaneswar, Odisha, India."],"/work":["Architectural Portfolio | Neuehaus","Explore original architectural and interior photographs from Neuehaus, including The Affluence residential project."],"/project/affluence":["The Affluence | Residential Architecture in Odisha | Neuehaus","Explore The Affluence, a two-storey residence in Odisha completed in 2020, through exterior and interior photography."],"/studio":["Architecture Studio in Bhubaneswar | Neuehaus","Meet the Neuehaus design practice and explore its integrated approach to architecture, interiors, engineering and landscape."],"/expertise":["Architecture, Interiors, Engineering & Landscape | Neuehaus","Explore four design disciplines at Neuehaus and discuss your architectural project with the Bhubaneswar studio."],"/contact":["Contact Neuehaus | Architecture Studio in Bhubaneswar","Contact Neuehaus at B.C Complex, Cuttack Road, Bhubaneswar, Odisha, to discuss your architectural project."]};const entry=metadata[route]||['Page not found | Neuehaus','Explore the Neuehaus architectural portfolio.'];document.title=entry[0];document.querySelector('meta[name="description"]').content=entry[1];document.querySelector('meta[property="og:title"]').content=entry[0];document.querySelector('meta[property="og:description"]').content=entry[1];const canonical=document.querySelector('link[rel="canonical"]');if(canonical){canonical.href=new URL(route==='/'?'/':route+'/',canonical.href).href;document.querySelector('meta[property="og:url"]')?.setAttribute('content',canonical.href);}
  window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});
- setupReveal();setupGallery();setupFilters(new URLSearchParams(query).get('filter')||'All');setupModel();setupFilm();setupForm();disposeJourney=createDesignJourney();
+ document.documentElement.classList.add('js-ready');setupReveal();setupGallery();setupFilters(new URLSearchParams(query||location.search).get('filter')||'All');setupModel();setupFilm();setupForm();disposeJourney=createDesignJourney();
  if(['intro','selected-work'].includes(hash))document.getElementById(hash)?.scrollIntoView({behavior:'instant'});
 }
 let revealObserver;
@@ -172,7 +172,7 @@ function setupFilters(initial){
  buttons.forEach(button=>button.onclick=()=>{
   const filter=button.dataset.filter;
   apply(filter);
-  history.replaceState(null,'',`#/work${filter==='All'?'':'?filter='+filter}`);
+  history.replaceState(null,'',document.querySelector('base')?`/work/${filter==='All'?'':'?filter='+encodeURIComponent(filter)}`:`#/work${filter==='All'?'':'?filter='+encodeURIComponent(filter)}`);
  });
  apply(initial);
 }
