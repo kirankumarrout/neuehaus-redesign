@@ -15,11 +15,11 @@ function createBuildingScene(host){
  import('./assets/three.module.min.js').then(T=>{
  if(dead)return;
  let renderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{host.classList.add('model-unavailable');return}
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=T.SRGBColorSpace;host.append(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
+ const compact=matchMedia('(max-width: 800px)').matches;const economy=compact||navigator.connection?.saveData||(navigator.hardwareConcurrency||8)<=4;renderer.setPixelRatio(Math.min(devicePixelRatio||1,economy?1:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=T.SRGBColorSpace;host.append(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,100);camera.position.set(10,8,12);camera.lookAt(0,1.4,0);
  const world=new T.Group(),roofGroup=new T.Group(),upperGroup=new T.Group();scene.add(world);world.add(roofGroup,upperGroup);
  const sky=new T.HemisphereLight(0xeaf2ff,0x76745b,2.4);scene.add(sky);
- const sun=new T.DirectionalLight(0xfff1dd,3.5);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<700?512:1024,innerWidth<700?512:1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.radius=3;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;scene.add(sun);
+ const sun=new T.DirectionalLight(0xfff1dd,3.5);sun.position.set(-6,10,7);sun.castShadow=true;sun.shadow.mapSize.set(economy?512:1024,economy?512:1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.radius=3;sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;scene.add(sun);
  const fill=new T.DirectionalLight(0xe0ebff,1);fill.position.set(7,5,-4);scene.add(fill);
  let seed=42;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  function texture(base,grain){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);for(let i=0;i<12000;i++){g.fillStyle=`rgba(70,61,42,${random()*.09})`;g.fillRect(random()*256,random()*256,grain?1+random()*8:1,1)}if(grain){g.strokeStyle='#9f967a25';for(let i=0;i<20;i++){g.beginPath();g.moveTo(0,i*14);g.bezierCurveTo(70,i*14-5,170,i*14+6,256,i*14);g.stroke()}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);return t}
@@ -173,7 +173,7 @@ function createBuildingScene(host){
  function tick(t){
   frame=0;
   if(dead||!state.active||!inView||document.hidden)return;
-  const dt=Math.min((t-last)/1000||.016,.05);last=t;
+  if(economy&&!state.paused&&last&&t-last<30){refresh();return}const dt=Math.min((t-last)/1000||.016,.05);last=t;
   if(!state.paused){
    phase+=dt;
    if(drag===null){state.yaw+=velocity*dt*60;velocity*=Math.exp(-6*dt)}
@@ -201,7 +201,7 @@ function createBuildingScene(host){
  }
  function refresh(){if(!frame&&!dead&&state.active&&inView&&!document.hidden)frame=requestAnimationFrame(tick)}
  const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.8,21.4/camera.aspect);camera.updateProjectionMatrix();refresh()};
- const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()});visibility.observe(host);
+ const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;last=0}else refresh()});visibility.observe(host);
  const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
  api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove()}};
  if(fallback)fallback.hidden=true;host.classList.add('model-ready');resize();api.wire(state.wire);

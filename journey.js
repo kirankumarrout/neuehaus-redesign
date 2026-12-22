@@ -4,7 +4,7 @@ function createDesignJourney(){
  const video=section.querySelector('video'),label=section.querySelector('.journey-label'),counter=section.querySelector('.journey-count'),meter=section.querySelector('.journey-meter i');
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),abort=new AbortController();
  const chapters=[[0,'Form & light'],[.17,'Bold'],[.48,'Confident'],[.64,'Quiet'],[.81,'Engineering as Foundation'],[.92,'Detail as Discipline']];
- const stage=section.querySelector('.journey-stage');
+ const stage=section.querySelector('.journey-stage');const seekFPS=matchMedia('(max-width: 800px)').matches||navigator.connection?.saveData?24:30;
  const events={signal:abort.signal};
  let frame=0,near=false,previous=-1,last=0,position=0,target=0,dirty=true;
  function schedule(){
@@ -13,7 +13,7 @@ function createDesignJourney(){
  function measure(){dirty=true;schedule()}
  function draw(time){
   frame=0;
-  if(!near||motion.matches)return;
+  if(!near||motion.matches||document.hidden)return;
   if(dirty){
    const rect=section.getBoundingClientRect();
    target=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-stage.offsetHeight)));
@@ -33,8 +33,8 @@ function createDesignJourney(){
   }
   meter.style.transform=`scaleX(${position})`;
   // Keep just one seek in flight. Drop obsolete frames during a fast swipe.
-  if(video.readyState>=1&&!video.seeking){
-   const desired=Math.min(video.duration-1/30,Math.round(position*video.duration*30)/30);
+  if(video.readyState>=1&&Number.isFinite(video.duration)&&video.duration>1/30&&!video.seeking){
+   const desired=Math.min(video.duration-1/30,Math.round(position*video.duration*seekFPS)/seekFPS);
    if(Math.abs(desired-video.currentTime)>.016)video.currentTime=desired;
   }
   if(position!==target)schedule();
