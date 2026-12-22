@@ -38,11 +38,11 @@ const services=()=>`<div class="service-list">${NH.services.map((s,i)=>`<details
 const model=()=>`<section class="section spatial">
  <div class="reveal lab-panel"><p class="eyebrow">Concept 01 &nbsp; / &nbsp; Interactive model</p>
  <h2>Pool <em>House</em></h2>
- <p>An upper floor floats over a shaded terrace. Lift the roof to see the rooms, or move the daylight slider to watch the house light up at dusk.</p>
+ <p>An upper floor floats over a shaded terrace. Separate the roof and upper storey to study the spatial layers, or move the daylight slider to experience the house at dusk.</p>
  <div class="model-controls" role="group" aria-label="Model display mode">
   <button class="pill active" data-mode="solid" aria-pressed="true">Solid</button>
   <button class="pill" data-mode="wireframe" aria-pressed="false">Wireframe</button>
-  <button class="pill" data-mode="exploded" aria-pressed="false">Lift roof</button>
+  <button class="pill" data-mode="exploded" aria-pressed="false">Exploded view</button>
  </div>
  <label class="sun-control">Daylight<input type="range" aria-label="Light from daylight to dusk" id="sun" min="0" max="100" value="0">Dusk</label></div>
  <div class="plate">
