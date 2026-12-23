@@ -35,3 +35,17 @@ for(const asset of ['building.js','assets/three.module.min.js','assets/three.cor
 assert(!(await readdir(new URL('assets/',dist))).some(n=>n.endsWith('.mp4')));
 assert.equal((await read('sitemap.xml')).match(/<loc>/g).length,6);
 console.log('Six pages, internal links, local assets, model controls, portfolio, schema and sitemap passed.');
+// Raw file sizes, before any CDN compression. Keep these budgets explicit.
+const budgets={shell:96,fonts:140,renderer:800,poster:110};
+const bytes=async name=>(await readFile(new URL(name,dist))).byteLength;
+const sum=async files=>(await Promise.all(files.map(bytes))).reduce((a,b)=>a+b,0);
+const totals={
+ shell:await sum(['index.html','app.js','styles.css']),
+ fonts:await sum((await readdir(new URL('assets/fonts/',dist))).filter(n=>n.endsWith('.woff2')).map(n=>'assets/fonts/'+n)),
+ renderer:await sum(['building.js','assets/three.module.min.js','assets/three.core.min.js']),
+ poster:await bytes('assets/tide.webp')
+};
+for(const [group,size] of Object.entries(totals)){
+ assert(size<=budgets[group]*1024,group+' exceeds '+budgets[group]+' KiB');
+ console.log(group,Math.ceil(size/1024)+' / '+budgets[group]+' KiB');
+}

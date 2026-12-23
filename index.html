@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1b2a">
+<meta name="theme-color" content="#101110">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{url}}">
@@ -13,8 +13,8 @@
 <meta property="og:image" content="{{origin}}/assets/af1.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/favicon.svg">
-<link rel="preload" href="/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" crossorigin>
-<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/bodoni-moda-latin-wght-normal.woff2" as="font" crossorigin>
 <link rel="stylesheet" href="/styles.css?v={{revision}}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Neuehaus","telephone":"+91 90780 72597","email":"info.neuehaus@gmail.com","address":{"@type":"PostalAddress","streetAddress":"B.C Complex, Cuttack Road, 2nd Lane","addressLocality":"Bhubaneswar","addressRegion":"Odisha","postalCode":"751006","addressCountry":"IN"}}</script>
 <script type="module" src="/app.js?v={{revision}}"></script>
@@ -22,21 +22,21 @@
 <body id="top" class="{{page}}">
 <a class="skip" href="#content">Skip to content</a>
 <header>
- <a class="wordmark" href="/">Neuehaus</a>
+ {{wordmark}}
  <nav aria-label="Main">{{nav}}</nav>
- <a class="reach" href="/contact/">Contact <span>↗</span></a>
+ <a class="reach" href="/contact/">Start a project <span>{{arrow}}</span></a>
  <button id="open" aria-label="Open navigation" aria-controls="navigation">Menu <i></i></button>
 </header>
-<dialog id="navigation"><button data-close>Close ×</button><nav aria-label="All pages"><a href="/">Home</a>{{nav}}<a href="/contact/">Contact</a></nav></dialog>
+<dialog id="navigation"><button data-close>Close {{close}}</button><nav aria-label="All pages"><a href="/">Home</a>{{nav}}<a href="/contact/">Contact</a></nav></dialog>
 <main id="content">{{content}}</main>
 <footer>
- <div class="foothead"><small>Neuehaus &nbsp; / &nbsp; Bhubaneswar, India</small><a href="#top">Return to top ↑</a></div>
- <a class="invitation" href="/contact/">Discuss a <em>project</em> <span>↗</span></a>
+ <div class="foothead">{{wordmark}}<a href="#top">Return to top ↑</a></div>
+ <a class="invitation" href="/contact/">Let’s <em>collaborate.</em> <span>{{arrow}}</span></a>
  <div class="footrow"><div><a href="mailto:info.neuehaus@gmail.com">info.neuehaus@gmail.com</a><br><a href="tel:+919078072597">+91 90780 72597</a></div><nav>{{nav}}</nav><span>© {{year}} Neuehaus</span></div>
 </footer>
 <dialog id="viewer" aria-label="Photograph viewer">
- <div><button id="zoom">Zoom in</button><button data-close>Close ×</button></div>
+ <div><button id="zoom">Zoom in</button><button data-close>Close {{close}}</button></div>
  <div class="viewport"><img alt=""></div>
- <div><button aria-label="Previous photograph" id="prev">←</button><span aria-live="polite"></span><button aria-label="Next photograph" id="next">→</button></div>
+ <div><button aria-label="Previous photograph" id="prev">{{prev}}</button><span aria-live="polite"></span><button aria-label="Next photograph" id="next">{{next}}</button></div>
 </dialog>
 </body></html>

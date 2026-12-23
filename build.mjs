@@ -1,3 +1,4 @@
+import {icon,mark,wordmark,navigation} from './system.js';
 import {readFile,writeFile,copyFile,cp,mkdir,rm} from 'node:fs/promises';
 import {pages} from './pages.js';
 const dist=new URL('./dist/',import.meta.url);
@@ -12,18 +13,17 @@ const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar",
 const origin=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
-const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'tide';
+const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'atelier';
+await writeFile(new URL('assets/favicon.svg',dist),mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" color="#BDA27B" '));
 const urls=[];
 for(const [route,content] of Object.entries(pages)){
  const path=route==='/'?'/':route+'/';
  const url=origin+path;
  urls.push(url);
- const nav=Object.entries({'/work':'Work','/studio':'Studio','/expertise':'Expertise'}).map(([slug,text])=>
-  `<a href="${slug}/"${route===slug?' aria-current="page"':''}>${text}</a>`).join('');
+ const nav=navigation(route);
  const [title,description]=metadata[route];
- const values={page:route==='/'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content,revision,year:new Date().getFullYear()};
- const html=template.replace(/{{(\w+)}}/g,(_,key)=>values[key])
-  .replaceAll('↗','<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M4 20 20 4M5 4h15v15"/></svg>');
+ const values={wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content,revision,year:new Date().getFullYear()};
+ const html=template.replace(/{{(\w+)}}/g,(_,key)=>values[key]);
  const dir=new URL('.'+path,dist);
  await mkdir(dir,{recursive:true});
  await writeFile(new URL('index.html',dir),html);
