@@ -39,7 +39,6 @@ header{height:clamp(80px,7vw,128px);margin-inline:var(--edge);border-bottom:1px 
 .lead .link,form .link{background:var(--gold);border:0;color:var(--deep);padding:16px 22px;transition:background .35s}
 .lead .link:hover,form .link:hover{background:var(--paper);opacity:1}
 form .link:hover{background:var(--graphite);color:var(--paper)}
-.lead h1 em:first-child{font-size:.76em}
 .lead small,.annotation,.controls{font-family:Plex,monospace}
 .lead .link span{margin-left:14px}
 
@@ -286,4 +285,52 @@ header nav a{transition:translate .25s,opacity .25s}
  #navigation[open]{display:flex;padding-top:56px}
  #navigation nav{font-size:9dvh}
  .menuPhoto{width:42%;height:65dvh}
+}
+
+/* Court Villa screening and full-window study */
+.lead h1{font-size:min(7.65vw,14svh);line-height:1.16;margin-block:.16em .22em}
+.lead h1 em{font-size:1em}
+.lead h1{animation:unfold 1.2s .84s var(--ease) both}
+@keyframes unfold{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.replay{position:absolute;right:var(--edge);top:max(12%,88px);z-index:2;font:11px Plex;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.expandVilla{display:flex;align-items:center;gap:12px;font:12px Plex;text-transform:uppercase;color:var(--gold)}
+.static :is(.expandVilla,.replay),.hint[hidden]{display:none}
+.static .hint[hidden]{display:block!important}
+#explorer{background:radial-gradient(ellipse at center,#47453e,#101110 75%);color:var(--paper);padding:0 var(--edge);overflow:auto}
+#explorer[open]{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto}
+#explorer.blue{background:radial-gradient(ellipse,#17344c,#091622)}
+.tourHead,.deck>div{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,42px);flex-wrap:wrap}
+.tourHead{justify-content:space-between;border-bottom:1px solid #bda27b60;padding-block:10px}
+.tourHead small,.tourNote strong{color:var(--gold)}
+.exhibit{position:relative;min-height:0}
+.exhibit #model{inset:0;touch-action:none}
+.deck{border-top:1px solid #bda27b60;padding:8px 0 max(12px,env(safe-area-inset-bottom));font:13px DM}
+.deck button{padding-inline:5px}
+.deck button:is([aria-pressed=true],:hover),.expandVilla:hover,.replay:hover{color:var(--gold);text-decoration:underline;text-underline-offset:6px}
+.utilities{color:#d5c6b2}
+.utilities [data-zoom]{font-size:21px;min-width:40px}
+.tourNote{text-align:center;font-size:14px;min-height:3.6em;padding:6px 0}
+.tourNote strong{margin-right:10px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:44px;display:grid;place-items:center;background:radial-gradient(circle,#13130ff2 38%,#f4ded4 40%,#ffffff28 44%,transparent 70%);font:12px Plex;color:white}
+.pin[hidden]{display:none}
+.pin:hover,.pin:focus-visible{color:var(--gold);scale:1.1}
+@media(max-width:760px){
+ .lead h1{font-size:min(16vw,9svh)}
+ .replay{top:auto;bottom:68px;right:var(--edge);font-size:9px}
+ .annotation{bottom:17px;text-align:left;width:auto}
+ .annotation span:first-child{margin-right:4px}
+ .expandVilla{font-size:10px;gap:5px}
+ .controls{gap:2vw;letter-spacing:0}
+ .controls button:last-child:before{display:none}
+ .deck>div{gap:0 6px}
+ .deck{font-size:12px;padding-top:0}
+ .tourNote{font-size:12px;min-height:5em}
+ .tourHead{padding-block:2px}
+}
+@media(max-width:380px){.scroll{min-width:22px}.expandVilla .glyph{display:none}.utilities [data-zoom]{min-width:26px}}
+@media(max-height:520px) and (orientation:landscape){
+ #explorer[open]{grid-template-columns:1fr 32%;grid-template-rows:auto 1fr auto}
+ .tourHead,.tourNote{grid-column:1}.tourHead{padding:0}
+ .deck{grid-area:1/2/4/3;font-size:12px;align-self:center}
+ .deck>div{gap:0 5px}
 }

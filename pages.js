@@ -12,15 +12,16 @@ const cover=`
  <div class="stage">
   <div class="lead">
    <small>Architecture &amp; interiors</small>
-   <h1>Form <em>&amp;</em><br> <em>Light.</em></h1>
+   <h1>Neue<em>haus.</em></h1>
    <p>An architecture and interior design studio in Bhubaneswar, India.</p>
    ${link('/work/','Explore our work')}
   </div>
+  <button class="replay" hidden>Replay build</button>
   <div class="object">${instrument()}
    <div id="model" tabindex="0" role="group" aria-label="Court Villa concept. Drag or use left and right arrow keys to turn the building.">
     <img src="/assets/court.webp" alt="Court Villa architectural model">
    </div>
-   <div class="annotation"><span>Fig. 01</span> Court Villa <span> / Concept</span></div>
+   <div class="annotation"><span>01</span> Court Villa <span> / Concept</span></div>
   </div>
   <div class="bar">
    <a class="scroll" href="#residence">${icon('down')} <span>Selected work</span></a>
@@ -30,10 +31,28 @@ const cover=`
     <button data-angle="plan" aria-pressed="false">Plan</button>
     <button data-light aria-pressed="false">Dusk</button>
    </div>
-   <small class="hint">Drag to rotate</small>
+   <button class="expandVilla" disabled>Explore 3D ${icon('expand')}</button>
+   <small class="hint" hidden>Drag to rotate</small>
   </div>
  </div>
-</section>`;
+</section>
+<dialog id="explorer" aria-label="Explore Court Villa">
+ <div class="tourHead"><small>Court Villa &nbsp; / &nbsp; Concept</small><button data-close>Close ${icon('close')}</button></div>
+ <div class="exhibit"></div>
+ <div class="tourNote" aria-live="polite"></div>
+ <div class="deck">
+  <div class="views" aria-label="Camera and drawing views" role="group">
+   ${Object.entries({orbit:'Exterior',inside:'Interior',layers:'Exploded',frame:'Structure',drawing:'Blueprint',cut:'Section',plan:'Plan'}).map(([id,label])=>`<button data-angle="${id}" aria-pressed="${id==='orbit'}">${label}</button>`).join('')}
+  </div>
+  <div class="utilities">
+   <button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button>
+   <button data-light aria-pressed="false">Dusk</button>
+   <button data-notes aria-pressed="false">Details</button>
+   <button data-tour>Start tour</button><button data-reset>Reset</button>
+  </div>
+ </div>
+</dialog>
+`;
 const address=`<address>B.C Complex, Cuttack Road, 2nd Lane<br>Bhubaneswar, Odisha 751006, India</address>`;
 export const pages={
  '/':cover+`

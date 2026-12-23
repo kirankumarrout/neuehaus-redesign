@@ -27,8 +27,9 @@ for(const route in pages){
  for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
  if(route==='/'){
   assert(ids.includes('model'));
+  assert(ids.includes('explorer')&&html.includes('data-tour')&&html.includes('data-reset'));
   assert(html.includes("Court Villa"));
-  for(const angle of ['orbit','plan','layers'])assert(html.includes('data-angle="'+angle+'"'));
+  for(const angle of ['orbit','plan','layers','frame','drawing','cut','inside'])assert(html.includes('data-angle="'+angle+'"'));
  }
  if(route==='/work')assert.equal(html.match(/data-photo=/g).length,10);
 }

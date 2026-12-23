@@ -8,3 +8,9 @@ Run `npm start` with Node 18+ to build and preview on http://localhost:3000. Run
 - The home page imports `building.js` on demand. Three.js and all three type families are hosted locally with their licenses. The fallback is a still rendered from the same model.
 - The contact form prepares an email draft. It does not store submissions or send mail automatically.
 - Browser checks should cover drag and keyboard rotation, reversible scroll, layers, plan, dusk, reduced motion, gallery filters and navigation, and the mobile menu.
+
+## Court Villa explorer
+
+The first visit animates a drawing, frame, walls, finishes and planting. Reduced motion skips autoplay. Replay or skip from the home stage. Explore 3D opens the same renderer in a full-window dialog. Drag or use left/right keys to turn, use + and - to zoom, 0 to reset and Escape to close. Details projects numbered markers onto the scene. Start tour advances through six stops at the visitor’s pace.
+
+The frame is schematic. The cutting plane, line drawing and exploded assembly use the concept model and are not construction documents. Check all seven views at phone and desktop sizes when changing geometry.

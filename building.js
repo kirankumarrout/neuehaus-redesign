@@ -139,6 +139,16 @@ export function villa(host, reduced) {
   b(shell,x-3.21,1,z+.24,.42,2.05,1.08);
   for(let j=0;j<6;j++)b(base,x-3.21,.24+j*.315,z+.785,.42,.008,.01);
   // Upholstered seating, stone tables and pendant lights.
+  // Framed relief and reading shelf, visible from the interior camera.
+  b(steel,x+.32,1.25,-2.19,1.88,.91,.055);
+  b(fabric,x+.32,1.25,-2.15,1.82,.854,.032);
+  b(base,x+.05,1.29,-2.123,.53,.51,.03);
+  b(oak,x+.45,1.19,-2.106,.47,.47,.03);
+  b(steel,x+.83,1.35,-2.115,.085,.44,.025);
+  for(let j=0;j<9;j++){
+   const height=.12+.08*Math.abs(Math.sin(j*4));
+   b([oak,base,fabric,steel][j%4],x+1.8+j*.061,.637+height/2,-2.14,.055,height,.17);
+  }
   b(oak,x+.38,.21,-1.18,2.75,.22,1.04);
   for(let j=0;j<3;j++){
    b(fabric,x-.51+j*.89,.4,-1.18,.87,.19,.91);
@@ -146,6 +156,9 @@ export function villa(host, reduced) {
   }
   b(steel,x+.45,.18,-.18,1,.3,.45);
   b(shell,x+.45,.33,-.18,1.48,.07,.62);
+  b(base,x+.24,.386,-.22,.33,.032,.22,.12);
+  b(fabric,x+.24,.408,-.22,.32,.017,.21,.12);
+  b(oak,x+.24,.424,-.22,.33,.016,.22,.12);
   for(const px of [x-.4,x+1.2]){
    b(steel,px,1.72,-.6,.02,.6,.02);
    b(gold,px,1.41,-.6,.28,.14,.28);
@@ -173,86 +186,230 @@ export function villa(host, reduced) {
  for(let i=0;i<7;i++)roof.block(skylight,-2.81+i*.62,.304,-.88,.593,.045,2.55);
  for(let j=0;j<17;j++)roof.block(oak,2.57,.18,-2.62+j*.25,1.39,.105,.112);
  roof.finish();
- let progress=0,turn=0,tilt=.34,zoom=1,target=0,frame=0,seen=false,drag,mode='orbit';
- let currentTilt=.34,currentTurn=reduced?0:-.34,currentZoom=1,previous=0;
+ // Derive the drawing directly from the model's instance transforms.
+ const edges=new T.EdgesGeometry(boxGeo),line=edges.attributes.position;
+ const points=[],v=new T.Vector3(),matrix=new T.Matrix4(),parts=[];
+ levels.forEach((level,i)=>{
+  for(const mesh of level.children){
+   const m=mesh.material;
+   const start=mesh===crowns ? .77 : m===pool ? .71 : m===glass ? .61 :
+    m===oak ? .51 : m===shell ? .24 : .39;
+   parts.push({mesh,start:i===2 ? .71 : start+i*.055});
+   if(mesh.geometry!==boxGeo||mesh.count>36)continue;
+   for(let j=0;j<mesh.count;j++){
+    mesh.getMatrixAt(j,matrix);
+    for(let k=0;k<line.count;k++){
+     v.fromBufferAttribute(line,k).applyMatrix4(matrix);
+     points.push(v.x,v.y+i*2.12,v.z);
+    }
+   }
+  }
+ });
+ edges.dispose();
+ const lines=new T.BufferGeometry();
+ lines.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ const drawing=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xc2e5ff,transparent:true}));
+ scene.add(drawing);
+ const structure=new T.Group(),frameMat=mat(0xd1b58d);
+ const frameParts=builder(structure);
+ for(const x of [-3.6,-1.2,1.2,3.6])for(const z of [-2.32,1.22]){
+  frameParts.block(frameMat,x,2.12,z,.115,4.24,.115);
+ }
+ for(const y of [0,2.12,4.24]){
+  for(const z of [-2.32,1.22])frameParts.block(frameMat,0,y,z,8.5,.16,.13);
+  for(let j=-5;j<=5;j++)frameParts.block(frameMat,j*.8,y,0,.09,.14,5.15);
+ }
+ frameParts.finish();scene.add(structure);
+ const study=host.closest('.study'),stage=host.closest('.stage'),home=host.parentElement;
+ const dialog=document.querySelector('#explorer'),exhibit=dialog.querySelector('.exhibit');
+ const replay=stage.querySelector('.replay'),open=stage.querySelector('.expandVilla');
+ const label=stage.querySelector('.annotation'),original=label.innerHTML;
+ const note=dialog.querySelector('.tourNote'),details=dialog.querySelector('[data-notes]');
+ const tour=dialog.querySelector('[data-tour]');
+ const controls=[stage,dialog].flatMap(root=>[...root.querySelectorAll('[data-angle]')]);
+ const lights=[stage,dialog].map(root=>root.querySelector('[data-light]'));
+ const perspective=new T.PerspectiveCamera(70,1,.035,50);
+ const clip=[new T.Plane(new T.Vector3(0,0,-1),.05)];
+ const stops=[
+  ['orbit','Pool edge','The pool meets the outer face of the terrace.',1.15,.08,3.85],
+  ['layers','Overhang','The upper terrace shades the glazed living room.',3.5,2.12,1.95],
+  ['frame','Frame','Columns and beams trace the two storeys.',-3.6,2.12,1.22],
+  ['cut','Section','A cut through the lounge reveals both floors.',.5,1,0],
+  ['inside','Living room','Look past the pendants to the seating and timber wall.',1,.67,-1.1],
+  ['plan','Sun deck','Two loungers face the open side of the terrace.',3.2,2.55,-.5]
+ ];
+ const pins=stops.map(([view,title],i)=>{
+  const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.hidden=true;
+  b.setAttribute('aria-label',title);exhibit.append(b);b.onclick=()=>visit(i);return b;
+ });
+ const descriptions={orbit:'Drag to orbit. Use + and − to zoom.',inside:'Drag to look around the ground floor.',layers:'The roof and upper floor lift away from the terrace.',frame:'A schematic view of columns and beams.',drawing:'Linework traced from the villa geometry.',cut:'The front half is cut away to reveal the interior.',plan:'A roofless view of the upper storey.'};
+ let mode='orbit',turn=0,tilt=.34,zoom=1,spread=0,spin=0,pitch=.34,scale=1,gap=0;
+ let raf=0,seen=false,previous=0,drag,step=-1,showPins=false,auto=true;
+ let film=!reduced&&!document.body.classList.contains('returning')&&scrollY<5;
+ let startTime=0,chapter=-1,dirty=true;
+ const clamp=T.MathUtils.clamp;
+ const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  function resize(){
   const aspect=host.clientWidth/Math.max(host.clientHeight,1);
-  const h=Math.max(4.82,6.84/aspect);
+  const h=Math.max(4.95,6.84/aspect);
   camera.left=-h*aspect;camera.right=h*aspect;camera.top=h;camera.bottom=-h;
-  renderer.setSize(host.clientWidth,host.clientHeight,false);draw();
+  perspective.aspect=aspect;
+  renderer.setSize(host.clientWidth,host.clientHeight,false);schedule();
+ }
+ function build(p){
+  const q=smooth(p,0,.72);
+  spin=-.52*(1-q);pitch=.34+1.19*(1-q);scale=.78+.22*q;
+  drawing.visible=p<.63;drawing.material.opacity=1-smooth(p,.26,.63);
+  lines.setDrawRange(0,2*Math.floor(points.length/6*smooth(p,0,.26)));
+  structure.visible=p>.14&&p<.57;structure.scale.y=smooth(p,.14,.38);
+  for(const {mesh,start} of parts){
+   const amount=smooth(p,start,start+.18);
+   mesh.visible=amount>0;mesh.scale.y=Math.max(.001,amount);
+  }
+  const index=[.16,.3,.51,.75,.92].filter(t=>t<=p).length;
+  if(index!==chapter){
+   chapter=index;
+   label.textContent=['01 / Drawing','02 / Structure','03 / Volume','04 / Materials','05 / Landscape','06 / Court Villa'][index];
+  }
+  key.intensity=.6+2.25*smooth(p,.55,1);
+  dirty=true;
+ }
+ function finish(){
+  if(!film)return;
+  build(1);film=false;label.innerHTML=original;replay.textContent='Replay build';
+  scroll();schedule();
  }
  function draw(){
-  const p=progress;
-  levels.forEach((level,i)=>level.position.y=i*(2.12+p*1.6));
-  const elevation=Math.min(1.569,currentTilt+p*.24),azimuth=.52+currentTurn+p*.31;
-  const focus=1.82+p*1.6;
-  camera.position.set(22*Math.sin(azimuth)*Math.cos(elevation),focus+22*Math.sin(elevation),22*Math.cos(azimuth)*Math.cos(elevation));
-  camera.lookAt(0,focus,0);camera.zoom=currentZoom/(1+.48*p);camera.updateProjectionMatrix();
-  renderer.render(scene,camera);
+  levels.forEach((level,i)=>level.position.y=i*(2.12+gap*1.6));
+  const focus=1.82+gap*1.6;
+  const az=.52+spin,el=pitch+gap*.22;
+  camera.position.set(22*Math.sin(az)*Math.cos(el),focus+22*Math.sin(el),22*Math.cos(az)*Math.cos(el));
+  camera.lookAt(0,focus,0);camera.zoom=scale/(1+.48*gap);camera.updateProjectionMatrix();
+  perspective.position.set(1.02,1.16,.96);
+  perspective.rotation.set(pitch-.34,-spin,0,'YXZ');
+  perspective.zoom=scale;perspective.updateProjectionMatrix();
+  const active=mode==='inside'?perspective:camera;
+  if(dirty){renderer.shadowMap.needsUpdate=true;dirty=false}
+  renderer.render(scene,active);
+  const anchors=mode==='orbit'?[0,1,2]:stops.map(([view],i)=>view===mode?i:-1);
+  pins.forEach((pin,i)=>{
+   pin.hidden=!showPins||!anchors.includes(i);
+   if(pin.hidden)return;
+   const [,,,x,y,z]=stops[i];
+   v.set(x,y+(mode==='layers'?gap*1.6:0),z).project(active);
+   pin.hidden=Math.abs(v.x)>.94||Math.abs(v.y)>.93||Math.abs(v.z)>1;
+   pin.style.left=(v.x+1)*50+'%';pin.style.top=(1-v.y)*50+'%';
+  });
  }
  function tick(time){
-  frame=0;
+  raf=0;
   if(!seen||document.hidden)return;
-  const elapsed=Math.min(54,Math.max(1,time-previous));
+  if(film){
+   if(!startTime)startTime=time;
+   const p=(time-startTime)/4600;
+   if(p<1){build(p);draw();schedule();return}
+   finish();
+  }
+  const rate=reduced||drag?1:1-Math.exp(-Math.min(64,time-previous)/145);
   previous=time;
-  const rate=reduced||drag?1:1-Math.exp(-elapsed/120);
   const ease=(a,b)=>Math.abs(a-b)<.0008?b:a+(b-a)*rate;
-  const last=progress;
-  progress=ease(progress,target);
-  currentTilt=ease(currentTilt,tilt);
-  currentTurn=ease(currentTurn,turn);
-  currentZoom=ease(currentZoom,zoom);
-  if(last!==progress)renderer.shadowMap.needsUpdate=true;
-  draw();
-  if(progress!==target||currentTilt!==tilt||currentTurn!==turn||currentZoom!==zoom)schedule();
+  spin=ease(spin,turn);pitch=ease(pitch,tilt);scale=ease(scale,zoom);
+  if(gap!==spread)dirty=true;
+  gap=ease(gap,spread);draw();
+  if(spin!==turn||pitch!==tilt||scale!==zoom||gap!==spread)schedule();
  }
- function schedule(){if(!frame&&seen)frame=requestAnimationFrame(tick)}
+ function schedule(){if(!raf&&seen)raf=requestAnimationFrame(tick)}
  function scroll(){
-  if(mode!=='orbit'||reduced)return;
-  const rect=host.closest('.study').getBoundingClientRect();
-  const travel=rect.height-host.closest('.stage').offsetHeight;
-  target=travel>1?Math.max(0,Math.min(1,-rect.top/travel)):0;
-  if(progress!==target)schedule();
+  if(dialog.open||reduced||!auto)return;
+  const rect=study.getBoundingClientRect();
+  const travel=rect.height-stage.offsetHeight;
+  const p=travel>1?clamp(-rect.top/travel,0,1):0;
+  if(p>.01&&film)finish();
+  turn=p*1.25;tilt=.34+.18*p;zoom=1-.09*p;schedule();
  }
- new ResizeObserver(resize).observe(host);
- new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;if(seen){scroll();schedule()}}).observe(host);
- addEventListener('scroll',scroll,{passive:true});
- document.addEventListener('visibilitychange',schedule);
+ function switchView(next){
+  finish();auto=false;mode=next;
+  controls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.angle===mode)));
+  renderer.clippingPlanes=mode==='cut'?clip:[];
+  drawing.visible=mode==='drawing';structure.visible=mode==='frame';
+  group.visible=!drawing.visible&&!structure.visible;
+  dialog.classList.toggle('blue',drawing.visible);
+  levels[2].visible=mode!=='plan';
+  turn=({plan:-.52,cut:-.52,drawing:-.22,layers:.31,inside:0})[mode]??0;
+  tilt=({plan:1.569,cut:.04,drawing:.58,inside:.16})[mode]??.34;
+  zoom=({plan:.85,cut:1.09,inside:.82})[mode]??1;
+  spread=mode==='layers'?1:0;
+  note.textContent=descriptions[mode];dirty=true;schedule();
+ }
+ function endTour(){step=-1;tour.textContent='Start tour'}
+ function visit(i){
+  step=i;
+  const [view,title,body]=stops[i];switchView(view);
+  const name=document.createElement('strong');name.textContent=(i+1)+' / '+stops.length+'   '+title;
+  note.replaceChildren(name,body);
+  tour.textContent=i===stops.length-1?'Finish tour':'Next stop →';
+ }
+ function lighting(dusk){
+  lights.forEach(b=>{b.setAttribute('aria-pressed',String(dusk));b.textContent=dusk?'Daylight':'Dusk'});
+  key.intensity=dusk?.32:2.85;sky.intensity=dusk?.32:1.15;
+  wall.emissiveIntensity=dusk?1.45:.22;back.intensity=dusk?.55:1.05;scene.environmentIntensity=dusk?.12:.56;
+  stage.classList.toggle('night',dusk);schedule();
+ }
+ function markers(on){
+  showPins=on;details.setAttribute('aria-pressed',String(on));schedule();
+ }
+ function reset(){endTour();switchView('orbit');lighting(false);markers(false)}
+ function magnify(delta){finish();auto=false;zoom=clamp(zoom*Math.exp(delta),.62,mode==='inside'?1.7:2.6);schedule()}
+ controls.forEach(b=>b.onclick=()=>{endTour();switchView(b.dataset.angle)});
+ lights.forEach(b=>b.onclick=()=>{finish();lighting(b.getAttribute('aria-pressed')==='false')});
+ dialog.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>magnify(+b.dataset.zoom*.2));
+ dialog.querySelector('[data-reset]').onclick=reset;
+ details.onclick=()=>{
+  if(!showPins&&mode==='drawing'){endTour();switchView('orbit')}
+  markers(!showPins);
+ };
+ tour.onclick=()=>step===stops.length-1?reset():visit(step+1);
+ open.onclick=()=>{
+  finish();dialog.showModal();exhibit.prepend(host);
+  switchView(mode);resize();host.focus({preventScroll:true});
+ };
+ dialog.onclose=()=>{
+  home.insertBefore(host,label);reset();resize();open.focus({preventScroll:true});
+ };
+ replay.onclick=()=>{
+  if(film){finish();return}
+  reset();film=true;chapter=-1;startTime=0;replay.textContent='Skip build';schedule();
+ };
+ host.addEventListener('wheel',e=>{
+  if(!dialog.open||e.ctrlKey)return;
+  e.preventDefault();magnify(clamp(-e.deltaY*.002,-.22,.22));
+ },{passive:false});
  host.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
-  drag=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);
+  if(e.button!==0||!e.isPrimary)return;
+  finish();auto=false;drag=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);
  });
  host.addEventListener('pointermove',e=>{
-  if(!drag)return;
+  if(!drag||!e.isPrimary)return;
   turn-=(e.clientX-drag[0])*.01;
-  if(e.pointerType==='mouse')tilt=T.MathUtils.clamp(tilt+(e.clientY-drag[1])*.005,.08,1.24);
+  if(dialog.open||e.pointerType==='mouse')tilt=clamp(tilt+(e.clientY-drag[1])*.005,mode==='inside'?-.65:.04,1.32);
   drag=[e.clientX,e.clientY];schedule();
  });
  host.addEventListener('lostpointercapture',()=>drag=null);
  host.addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  e.preventDefault();turn+=e.key==='ArrowRight'?.22:-.22;schedule();
+  if(!['ArrowLeft','ArrowRight','+','=','-','0'].includes(e.key))return;
+  e.preventDefault();finish();auto=false;
+  if(e.key==='0')reset();
+  else if(e.key.startsWith('Arrow'))turn+=e.key==='ArrowRight'?.22:-.22;
+  else magnify(e.key==='-'?-.2:.2);
+  schedule();
  });
- const tools=host.closest('.stage');
- for(const button of tools.querySelectorAll('[data-angle]'))button.onclick=()=>{
-  mode=button.dataset.angle;
-  tools.querySelectorAll('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  turn=mode==='plan'?-.52:0;
-  tilt=mode==='plan'?1.569:.34;
-  levels[2].visible=mode!=='plan';
-  renderer.shadowMap.needsUpdate=true;
-  zoom=mode==='plan'?.86:1;
-  target=mode==='layers'?1:0;
-  scroll();schedule();
- };
- const light=tools.querySelector('[data-light]');
- light.onclick=()=>{
-  const dusk=light.getAttribute('aria-pressed')==='false';
-  light.setAttribute('aria-pressed',String(dusk));light.textContent=dusk?'Daylight':'Dusk';
-  key.intensity=dusk?.32:2.85;sky.intensity=dusk?.32:1.15;
-  wall.emissiveIntensity=dusk?1.45:.22;back.intensity=dusk?.55:1.05;scene.environmentIntensity=dusk?.12:.56;
-  tools.classList.toggle('night',dusk);schedule();
- };
- renderer.shadowMap.needsUpdate=true;
- host.append(renderer.domElement);resize();host.classList.add('ready');
+ new ResizeObserver(resize).observe(host);
+ new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;if(seen){scroll();schedule()}}).observe(host);
+ addEventListener('scroll',scroll,{passive:true});
+ document.addEventListener('visibilitychange',schedule);
+ drawing.visible=structure.visible=false;
+ open.disabled=false;replay.hidden=false;replay.textContent=film?'Skip build':'Replay build';
+ host.append(renderer.domElement);resize();
+ if(film)build(0);
+ draw();host.classList.add('ready');
 }
