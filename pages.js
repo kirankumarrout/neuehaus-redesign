@@ -38,6 +38,9 @@ const cover=`
 </section>
 <dialog id="explorer" aria-label="Explore Court Villa">
  <div class="tourHead"><small>Court Villa &nbsp; / &nbsp; Concept</small><button data-close>Close ${icon('close')}</button></div>
+ <div class="finishes">
+  ${Object.entries({Light:['Morning','Afternoon','Golden hour','Twilight','Night'],Facade:['Travertine','Marble','Concrete'],Screen:['Oak','Walnut','Brass','Glass']}).map(([title,options])=>`<label><span>${title}</span><select data-finish="${title}">${options.map(name=>`<option${name==='Afternoon'?' selected':''}>${name}</option>`).join('')}</select></label>`).join('')}
+ </div>
  <div class="exhibit"></div>
  <div class="tourNote" aria-live="polite"></div>
  <div class="deck">

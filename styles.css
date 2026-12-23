@@ -334,3 +334,26 @@ header nav a{transition:translate .25s,opacity .25s}
  .deck{grid-area:1/2/4/3;font-size:12px;align-self:center}
  .deck>div{gap:0 5px}
 }
+
+/* Daylight and finish controls */
+#explorer[open]{grid-template-rows:auto auto minmax(180px,1fr) auto auto}
+.finishes{display:flex;justify-content:center;gap:clamp(12px,3vw,50px);padding-top:12px}
+.finishes label{display:flex;align-items:center;gap:12px;min-width:0}
+.finishes span{color:var(--gold);font:10px Plex;text-transform:uppercase;letter-spacing:.1em}
+.finishes select{width:auto;cursor:pointer;border-bottom:1px solid #bda27b60;font-size:14px;color-scheme:dark;min-height:44px}
+.finishes option{background:var(--deep)}
+#explorer:not(.blue){background:radial-gradient(ellipse at center,var(--sky,#47453e),#101110 76%)}
+@media(max-width:760px){
+ .finishes{display:grid;grid-template-columns:1.23fr 1fr .87fr;gap:10px;padding-top:8px}
+ .finishes label{display:block}
+ .finishes select{width:100%;font-size:12px}
+ .finishes span{display:block;font-size:9px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #explorer[open]{grid-template-rows:auto auto minmax(120px,1fr) auto}
+ .finishes{grid-column:1;padding:0;display:flex}
+ .finishes label{display:flex;gap:3px}
+ .finishes span{display:none}
+ .finishes select{font-size:12px}
+ .deck{grid-row:1/5}
+}

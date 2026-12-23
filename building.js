@@ -19,7 +19,9 @@ export function villa(host, reduced) {
   const ctx=c.getContext('2d'),pixels=ctx.createImageData(256,256);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
    const i=4*(y*256+x),s=y+.9*Math.sin(x*.07+y*.22);
-   const v=type==='water'?154+60*Math.sin(s*1.4+Math.sin(x*.22))+32*rand():
+   const vein=Math.abs(Math.sin(x*.041+y*.058+.5*Math.sin(y*.08)+.18*Math.sin(x*.22)));
+   const v=type==='marble'?247-87*Math.exp(-vein*16)-8*rand():
+    type==='concrete'?188+62*rand():type==='water'?154+60*Math.sin(s*1.4+Math.sin(x*.22))+32*rand():
     type==='oak'?192+22*Math.sin(s*2)+36*rand():201+12*Math.sin(s*.7)+42*rand();
    pixels.data.set([v,v,v,255],i);
   }
@@ -36,6 +38,7 @@ export function villa(host, reduced) {
   fabric=mat(0xf6e6c9),base=mat(0x504b40,{map:stone}),
   glass=mat(0x537a82,{transparent:true,opacity:.42,depthWrite:false,roughness:.09,metalness:.48}),
   pool=mat(0x419797,{map:waves,bumpMap:waves,bumpScale:.04,roughness:.16,metalness:.28});
+ const screenMat=oak.clone();
  const env=document.createElement('canvas');env.width=512;env.height=256;
  const ctx=env.getContext('2d'),skyline=ctx.createLinearGradient(0,0,0,256);
  for(const [stop,color] of [[0,'#6786a0'],[.49,'#fff9ee'],[.52,'#595c45'],[1,'#a59788']])skyline.addColorStop(stop,color);
@@ -135,7 +138,7 @@ export function villa(host, reduced) {
   soffit.finish();
   b(gold,x,1.93,z-.3,w-.35,.025,.04);
   // Timber brise-soleil and limestone return.
-  for(let j=0;j<19;j++)b(oak,x-3+j*.107,1,z+.17,.051,2,.23,-.32);
+  for(let j=0;j<19;j++)b(screenMat,x-3+j*.107,1,z+.17,.051,2,.23,-.32);
   b(shell,x-3.21,1,z+.24,.42,2.05,1.08);
   for(let j=0;j<6;j++)b(base,x-3.21,.24+j*.315,z+.785,.42,.008,.01);
   // Upholstered seating, stone tables and pendant lights.
@@ -184,7 +187,7 @@ export function villa(host, reduced) {
  roof.block(steel,-.95,.21,-.88,4.44,.16,2.66);
  const skylight=mat(0x526971,{metalness:.58,roughness:.16});
  for(let i=0;i<7;i++)roof.block(skylight,-2.81+i*.62,.304,-.88,.593,.045,2.55);
- for(let j=0;j<17;j++)roof.block(oak,2.57,.18,-2.62+j*.25,1.39,.105,.112);
+ for(let j=0;j<17;j++)roof.block(screenMat,2.57,.18,-2.62+j*.25,1.39,.105,.112);
  roof.finish();
  // Derive the drawing directly from the model's instance transforms.
  const edges=new T.EdgesGeometry(boxGeo),line=edges.attributes.position;
@@ -193,7 +196,7 @@ export function villa(host, reduced) {
   for(const mesh of level.children){
    const m=mesh.material;
    const start=mesh===crowns ? .77 : m===pool ? .71 : m===glass ? .61 :
-    m===oak ? .51 : m===shell ? .24 : .39;
+    (m===oak||m===screenMat) ? .51 : m===shell ? .24 : .39;
    parts.push({mesh,start:i===2 ? .71 : start+i*.055});
    if(mesh.geometry!==boxGeo||mesh.count>36)continue;
    for(let j=0;j<mesh.count;j++){
@@ -279,6 +282,38 @@ export function villa(host, reduced) {
   build(1);film=false;label.innerHTML=original;replay.textContent='Replay build';
   scroll();schedule();
  }
+ // The pool is horizontal at y=.057. Mirror the orthographic view in that plane.
+ // Cache the low-resolution reflection between camera or lighting changes.
+ const mirror=camera.clone(),reflection=new T.WebGLRenderTarget(compact?256:512,compact?256:512);
+ const waterPlane=[new T.Plane(new T.Vector3(0,1,0),-.058)];
+ const reflected={value:0},phase={value:0};
+ pool.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{poolImage:{value:reflection.texture},strength:reflected,ripple:phase});
+  shader.vertexShader='varying vec4 poolPosition;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\npoolPosition=gl_Position;');
+  shader.fragmentShader='uniform sampler2D poolImage; uniform float strength,ripple; varying vec4 poolPosition;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec2 coords=poolPosition.xy/poolPosition.w*.5+.5;
+   coords.y=1.-coords.y+.003*sin(coords.y*395.+ripple+sin(coords.x*61.));
+   vec4 mirrorSample=texture2D(poolImage,coords);
+   outgoingLight=mix(outgoingLight,mirrorSample.rgb,strength*mirrorSample.a*step(.85,normal.y+0.0));
+   #include <opaque_fragment>`);
+ };
+ const waterParts=parts.filter(({mesh})=>mesh.material===pool);
+ let lastView='';
+ function reflect(){
+  reflected.value=0;
+  if(film||!group.visible||!['orbit','layers'].includes(mode)||pitch>1.1)return;
+  reflected.value=.42;
+  const view=[spin,pitch,scale,gap,camera.right].join('/');
+  if(!dirty&&view===lastView)return;
+  lastView=view;
+  mirror.copy(camera);mirror.position.y=.114-camera.position.y;
+  mirror.lookAt(0,.114-(1.82+gap*1.6),0);
+  waterParts.forEach(({mesh})=>mesh.visible=false);
+  renderer.clippingPlanes=waterPlane;renderer.setRenderTarget(reflection);
+  renderer.render(scene,mirror);
+  renderer.setRenderTarget(null);renderer.clippingPlanes=[];
+  waterParts.forEach(({mesh})=>mesh.visible=true);
+ }
  function draw(){
   levels.forEach((level,i)=>level.position.y=i*(2.12+gap*1.6));
   const focus=1.82+gap*1.6;
@@ -289,6 +324,7 @@ export function villa(host, reduced) {
   perspective.rotation.set(pitch-.34,-spin,0,'YXZ');
   perspective.zoom=scale;perspective.updateProjectionMatrix();
   const active=mode==='inside'?perspective:camera;
+  reflect();
   if(dirty){renderer.shadowMap.needsUpdate=true;dirty=false}
   renderer.render(scene,active);
   const anchors=mode==='orbit'?[0,1,2]:stops.map(([view],i)=>view===mode?i:-1);
@@ -315,8 +351,28 @@ export function villa(host, reduced) {
   const ease=(a,b)=>Math.abs(a-b)<.0008?b:a+(b-a)*rate;
   spin=ease(spin,turn);pitch=ease(pitch,tilt);scale=ease(scale,zoom);
   if(gap!==spread)dirty=true;
-  gap=ease(gap,spread);draw();
-  if(spin!==turn||pitch!==tilt||scale!==zoom||gap!==spread)schedule();
+  gap=ease(gap,spread);
+  const moving=key.position.distanceToSquared(sun)>.001;
+  if(moving){
+   key.position.lerp(sun,rate);key.color.lerp(tint,rate);
+   if(key.position.distanceToSquared(sun)<=.001){key.position.copy(sun);key.color.copy(tint)}
+   dirty=true;
+  }
+  draw();
+  if(moving||spin!==turn||pitch!==tilt||scale!==zoom||gap!==spread)schedule();
+ }
+ // Keep decorative movement limited to visible exploration, independent of camera input.
+ let ambientTimer;
+ function ambient(){
+  clearInterval(ambientTimer);
+  if(reduced||!seen||document.hidden||!dialog.open)return;
+  ambientTimer=setInterval(()=>{
+   if(!group.visible||mode==='plan')return;
+   const t=performance.now()*.001;
+   phase.value=t*2.4;waves.offset.y=(t*.028)%1;
+   crowns.position.x=.019*Math.sin(t*1.5);crowns.rotation.z=.004*Math.sin(t*.94);
+   schedule();
+  },66);
  }
  function schedule(){if(!raf&&seen)raf=requestAnimationFrame(tick)}
  function scroll(){
@@ -349,19 +405,58 @@ export function villa(host, reduced) {
   note.replaceChildren(name,body);
   tour.textContent=i===stops.length-1?'Finish tour':'Next stop →';
  }
- function lighting(dusk){
-  lights.forEach(b=>{b.setAttribute('aria-pressed',String(dusk));b.textContent=dusk?'Daylight':'Dusk'});
-  key.intensity=dusk?.32:2.85;sky.intensity=dusk?.32:1.15;
-  wall.emissiveIntensity=dusk?1.45:.22;back.intensity=dusk?.55:1.05;scene.environmentIntensity=dusk?.12:.56;
-  stage.classList.toggle('night',dusk);schedule();
+ // Position, colour, illuminance and room brightness for each sun study.
+ const times={
+  Morning:[9,6,7,0xffe2b2,2.3,1.05,1.15,.48,.26,'#46505a'],
+  Afternoon:[-9,10,7,0xfff1d9,2.85,1.15,1.05,.56,.22,'#47453e'],
+  'Golden hour':[-12,3,4,0xffad59,3.3,.64,.85,.36,.56,'#72472e'],
+  Twilight:[-7,2,-9,0xe19879,.55,.32,.65,.14,1.12,'#39354f'],
+  Night:[6,10,-6,0x9fbfff,.27,.16,.35,.055,1.48,'#192941']
+ };
+ const [timePicker,facade,screenPicker]=dialog.querySelectorAll('[data-finish]');
+ const sun=key.position.clone(),tint=key.color.clone();
+ const lamps=levels.slice(0,2).map(level=>{
+  const lamp=new T.PointLight(0xffb35a,0,5);
+  lamp.position.set(1,1.36,-.55);level.add(lamp);return lamp;
+ });
+ const marble=surface('marble'),concrete=surface('concrete');
+ function finishes(){
+  const [color,map,roughness]={
+   Travertine:[0xede2cc,stone,.72],Marble:[0xf6f6fa,marble,.19],Concrete:[0x969894,concrete,.95]
+  }[facade.value];
+  shell.color.set(color);shell.map=shell.bumpMap=map;shell.roughness=roughness;
+  const [tone,metal,finish,opacity]={
+   Oak:[0xac6e40,0,.72,1],Walnut:[0x532d20,0,.5,1],Brass:[0xe4ad55,.78,.24,1],Glass:[0x89c1d3,.36,.08,.32]
+  }[screenPicker.value];
+  screenMat.color.set(tone);screenMat.metalness=metal;screenMat.roughness=finish;
+  screenMat.map=metal?null:grain;screenMat.opacity=opacity;
+  screenMat.transparent=opacity<1;screenMat.depthWrite=opacity===1;screenMat.needsUpdate=true;
+  parts.forEach(({mesh})=>{if(mesh.material===screenMat)mesh.castShadow=opacity===1});
+  dirty=true;schedule();
  }
+ function lighting(name){
+  const [x,y,z,color,power,ambient,rim,reflection,glow,background]=times[name];
+  timePicker.value=name;sun.set(x,y,z);tint.set(color);
+  const dusk=name==='Twilight'||name==='Night';
+  lights.forEach(b=>{b.setAttribute('aria-pressed',String(dusk));b.textContent=dusk?'Daylight':'Dusk'});
+  key.intensity=power;sky.intensity=ambient;back.intensity=rim;scene.environmentIntensity=reflection;
+  wall.emissiveIntensity=glow;gold.emissiveIntensity=glow*2+1;
+  lamps.forEach(lamp=>lamp.intensity=Math.max(0,glow-.23)*2.2);
+  stage.classList.toggle('night',dusk);dialog.style.setProperty('--sky',background);
+  dirty=true;schedule();
+ }
+ function adjust(){
+  if(mode==='drawing'||mode==='frame'){endTour();switchView('orbit')}
+  lighting(timePicker.value);finishes();
+ }
+ timePicker.onchange=facade.onchange=screenPicker.onchange=adjust;
  function markers(on){
   showPins=on;details.setAttribute('aria-pressed',String(on));schedule();
  }
- function reset(){endTour();switchView('orbit');lighting(false);markers(false)}
+ function reset(){endTour();switchView('orbit');facade.selectedIndex=screenPicker.selectedIndex=0;finishes();lighting("Afternoon");markers(false)}
  function magnify(delta){finish();auto=false;zoom=clamp(zoom*Math.exp(delta),.62,mode==='inside'?1.7:2.6);schedule()}
  controls.forEach(b=>b.onclick=()=>{endTour();switchView(b.dataset.angle)});
- lights.forEach(b=>b.onclick=()=>{finish();lighting(b.getAttribute('aria-pressed')==='false')});
+ lights.forEach(b=>b.onclick=()=>{finish();lighting(b.getAttribute('aria-pressed')==='false'?'Twilight':'Afternoon')});
  dialog.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>magnify(+b.dataset.zoom*.2));
  dialog.querySelector('[data-reset]').onclick=reset;
  details.onclick=()=>{
@@ -371,10 +466,10 @@ export function villa(host, reduced) {
  tour.onclick=()=>step===stops.length-1?reset():visit(step+1);
  open.onclick=()=>{
   finish();dialog.showModal();exhibit.prepend(host);
-  switchView(mode);resize();host.focus({preventScroll:true});
+  switchView(mode);resize();ambient();host.focus({preventScroll:true});
  };
  dialog.onclose=()=>{
-  home.insertBefore(host,label);reset();resize();open.focus({preventScroll:true});
+  ambient();home.insertBefore(host,label);reset();resize();open.focus({preventScroll:true});
  };
  replay.onclick=()=>{
   if(film){finish();return}
@@ -404,9 +499,9 @@ export function villa(host, reduced) {
   schedule();
  });
  new ResizeObserver(resize).observe(host);
- new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;if(seen){scroll();schedule()}}).observe(host);
+ new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;ambient();if(seen){scroll();schedule()}}).observe(host);
  addEventListener('scroll',scroll,{passive:true});
- document.addEventListener('visibilitychange',schedule);
+ document.addEventListener('visibilitychange',()=>{ambient();schedule()});
  drawing.visible=structure.visible=false;
  open.disabled=false;replay.hidden=false;replay.textContent=film?'Skip build':'Replay build';
  host.append(renderer.domElement);resize();

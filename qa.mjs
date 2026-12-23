@@ -27,6 +27,15 @@ for(const route in pages){
  for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
  if(route==='/'){
   assert(ids.includes('model'));
+  for(const [field,choices] of Object.entries({
+   Light:['Morning','Afternoon','Golden hour','Twilight','Night'],
+   Facade:['Travertine','Marble','Concrete'],Screen:['Oak','Walnut','Brass','Glass']
+  })){
+   const start=html.indexOf('data-finish="'+field+'"');
+   assert(start>=0);
+   const select=html.slice(start,html.indexOf('</select>',start));
+   for(const choice of choices)assert(select.includes('>'+choice+'</option>'));
+  }
   assert(ids.includes('explorer')&&html.includes('data-tour')&&html.includes('data-reset'));
   assert(html.includes("Court Villa"));
   for(const angle of ['orbit','plan','layers','frame','drawing','cut','inside'])assert(html.includes('data-angle="'+angle+'"'));

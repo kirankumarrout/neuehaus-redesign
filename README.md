@@ -14,3 +14,9 @@ Run `npm start` with Node 18+ to build and preview on http://localhost:3000. Run
 The first visit animates a drawing, frame, walls, finishes and planting. Reduced motion skips autoplay. Replay or skip from the home stage. Explore 3D opens the same renderer in a full-window dialog. Drag or use left/right keys to turn, use + and - to zoom, 0 to reset and Escape to close. Details projects numbered markers onto the scene. Start tour advances through six stops at the visitor’s pace.
 
 The frame is schematic. The cutting plane, line drawing and exploded assembly use the concept model and are not construction documents. Check all seven views at phone and desktop sizes when changing geometry.
+
+## Release 2 · Light and finishes
+
+Explore 3D includes five lighting studies from morning to night. Pair travertine, marble or concrete with oak, walnut, brass or glass screens. These settings are temporary. Reset or close the explorer to return to afternoon, travertine and oak. The sun paths and interior lighting are artistic approximations.
+
+The pool uses a cached mirrored camera for exterior and exploded views. Water and foliage motion run only while the explorer is visible and reduced motion is off.
