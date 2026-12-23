@@ -1,5 +1,5 @@
 /* All project images are from the existing Neuehaus website. */
-const NH = {
+export const NH = {
  gallery: [
   {file:'5-1',title:'The entrance façade',category:'Architecture',caption:'The entrance façade — The Affluence'},
   {file:'mres-cmp',title:'Brick and balconies',category:'Architecture',project:'Portfolio study',caption:'Brick and balconies — Residential study'},

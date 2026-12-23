@@ -1,27 +1,37 @@
 import assert from 'node:assert/strict';
-import {readFile,access} from 'node:fs/promises';
-const routes=['','work/','project/affluence/','studio/','expertise/','contact/'];
+import {readFile,access,readdir} from 'node:fs/promises';
+import {pages} from './pages.js';
+const dist=new URL('./dist/',import.meta.url);
+const read=name=>readFile(new URL(name,dist),'utf8');
+const version=(await read('release.txt')).trim();
 const titles=new Set();
-const revision=(await readFile(new URL('./dist/release.txt',import.meta.url),'utf8')).trim();
-for(const route of routes){
- const html=await readFile(new URL('./dist/'+route+'index.html',import.meta.url),'utf8');
- assert(html.includes('data-route="'+('/'+route).replace(/(.+)\/$/,'$1')+'"'),'Incorrect prerendered route: '+route);
- assert.equal(html.match(/id="layers"/g)?.length,1,'Expected one model room: '+route);
- for(const file of ['app.js','styles.css','building.js','journey.js','hero.js','data.js']){
-  assert(html.includes('"'+file+'?v='+revision+'"'),'Outdated reference: '+file);
-  await access(new URL('./dist/'+file,import.meta.url));
- }
- if(!route)assert(html.includes('class="cover-title"')&&html.includes('class="journey-film"'));
- if(!route)for(const mode of ["photos","film","model"])assert(html.includes('data-hero-view="'+mode+'"'),"Missing cover mode "+mode);
- if(route==='work/')assert.equal(html.match(/data-gallery=/g)?.length,10);
+assert.equal(Object.keys(pages).length,6);
+for(const route in pages){
+ const html=await read('.'+route+'/index.html');
+ assert(!html.includes('{{'));
  const title=html.match(/<title>(.*?)<\/title>/)?.[1];
- assert(title&&!titles.has(title),'Missing or duplicate title: '+route);titles.add(title);
- assert(/<main[^>]*>[\s\S]*?<h1\b/.test(html),'Missing heading: '+route);
- assert(html.includes('rel="canonical"'),'Missing canonical: '+route);
- const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'Duplicate IDs: '+route);
- for(const match of html.matchAll(/(?:src|poster|href)="(?:\/)?(assets\/[^"#?]+)"/g))await access(new URL('./dist/'+match[1],import.meta.url));
- const schema=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);assert(schema);JSON.parse(schema[1]);
+ assert(title&&!titles.has(title));titles.add(title);
+ assert.equal((html.match(/<h1>/g)||[]).length,1);
+ assert(html.includes('rel="canonical"'));
+ const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(ids).size,ids.length);
+ JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+ for(const [,ref] of html.matchAll(/(?:src|href)="([/#][^"]*)"/g)){
+  if(ref.startsWith('#'))assert(ids.includes(ref.slice(1)));
+  else{
+   const path=ref.split('?')[0];
+   await access(new URL('.'+path+(path.endsWith('/')?'index.html':''),dist));
+  }
+ }
+ for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
+ if(route==='/'){
+  assert(ids.includes('model'));
+  for(const angle of ['orbit','plan','layers'])assert(html.includes('data-angle="'+angle+'"'));
+ }
+ if(route==='/work')assert.equal(html.match(/data-photo=/g).length,10);
 }
-const sitemap=await readFile(new URL('./dist/sitemap.xml',import.meta.url),'utf8');assert.equal([...sitemap.matchAll(/<loc>/g)].length,routes.length);
-await access(new URL('./dist/robots.txt',import.meta.url));
-console.log('Six static pages, unique titles and IDs, local assets, schema and sitemap checked.');
+for(const [,font] of (await read('styles.css')).matchAll(/url\(\/(assets\/fonts\/[^)]+)\)/g))await access(new URL(font,dist));
+for(const asset of ['building.js','assets/three.module.min.js','assets/three.core.min.js'])await access(new URL(asset,dist));
+assert(!(await readdir(new URL('assets/',dist))).some(n=>n.endsWith('.mp4')));
+assert.equal((await read('sitemap.xml')).match(/<loc>/g).length,6);
+console.log('Six pages, internal links, local assets, model controls, portfolio, schema and sitemap passed.');
