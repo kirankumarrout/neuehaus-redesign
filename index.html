@@ -21,13 +21,21 @@
 </head>
 <body id="top" class="{{page}}">
 <a class="skip" href="#content">Skip to content</a>
+<div class="draft" aria-hidden="true">
+ <svg viewBox="0 0 180 110" fill="none" stroke="currentColor">
+  <path pathLength="1" d="M8 88H172M35 12V98M145 12V98M18 56H162M26 28H154V56H26ZM43 56V88H137V56M102 28V56M73 56V88M84 56V88M95 56V88M106 56V88"/>
+ </svg>
+ {{mark}}<span>Neuehaus</span>
+</div>
+<div class="reading" aria-hidden="true"></div>
 <header>
  {{wordmark}}
  <nav aria-label="Main">{{nav}}</nav>
- <a class="reach" href="/contact/">Start a project <span>{{arrow}}</span></a>
- <button id="open" aria-label="Open navigation" aria-controls="navigation">Menu <i></i></button>
+ <div class="actions"><a class="reach" href="/contact/">Start a project <span>{{arrow}}</span></a>
+ <button id="open" aria-label="Open navigation" aria-controls="navigation">Menu <i></i></button></div>
 </header>
-<dialog id="navigation"><button data-close>Close {{close}}</button><nav aria-label="All pages"><a href="/">Home</a>{{nav}}<a href="/contact/">Contact</a></nav></dialog>
+<dialog id="navigation" aria-label="Site navigation">
+ <div class="menuPhoto"><img src="/assets/af1.webp" loading="lazy" alt=""></div><button data-close>Close {{close}}</button><nav aria-label="All pages"><a href="/">Home</a>{{nav}}<a href="/contact/">Contact</a></nav></dialog>
 <main id="content">{{content}}</main>
 <footer>
  <div class="foothead">{{wordmark}}<a href="#top">Return to top ↑</a></div>

@@ -22,7 +22,7 @@ for(const [route,content] of Object.entries(pages)){
  urls.push(url);
  const nav=navigation(route);
  const [title,description]=metadata[route];
- const values={wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content,revision,year:new Date().getFullYear()};
+ const values={mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content,revision,year:new Date().getFullYear()};
  const html=template.replace(/{{(\w+)}}/g,(_,key)=>values[key]);
  const dir=new URL('.'+path,dist);
  await mkdir(dir,{recursive:true});

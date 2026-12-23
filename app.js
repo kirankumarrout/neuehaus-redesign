@@ -1,13 +1,48 @@
 const $=selector=>document.querySelector(selector);
 const all=selector=>[...document.querySelectorAll(selector)];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-$('#open').onclick=()=>$('#navigation').showModal();
+const header=$('header'),reading=$('.reading'),menu=$('#navigation');
+try{
+ if(sessionStorage.getItem('visited'))document.body.classList.add('returning');
+ sessionStorage.setItem('visited','1');
+}catch{}
+function progress(){
+ const max=document.documentElement.scrollHeight-innerHeight;
+ header.classList.toggle('floating',scrollY>55);
+ reading.style.transform='scaleX('+(max?Math.min(1,Math.max(0,scrollY/max)):0)+')';
+}
+progress();
+addEventListener('scroll',progress,{passive:true});
+addEventListener('resize',progress);
+const preview=$('.menuPhoto img');
+all('#navigation nav a').forEach((a,i)=>{
+ a.style.setProperty('--delay',i*55+'ms');
+ function photo(){
+  const src='/assets/'+['af1','5-1','7-2','int-1a','11-1'][i]+'.webp';
+  if(preview.getAttribute('src')===src)return;
+  preview.src=src;
+  if(!motion.matches)preview.animate([{opacity:.5,scale:1.045},{opacity:1,scale:1}],450);
+ }
+ a.onpointerenter=a.onfocus=photo;
+});
+if(matchMedia('(pointer:fine)').matches&&!motion.matches){
+ for(const a of all('header nav a')){
+  a.onpointermove=e=>a.style.translate=(e.offsetX-a.clientWidth/2)*.16+'px '+(e.offsetY-a.clientHeight/2)*.2+'px';
+  a.onpointerleave=()=>a.style.translate='';
+ }
+ $('#model')?.addEventListener('pointermove',e=>{
+  const box=e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx',e.clientX-box.left+'px');
+  e.currentTarget.style.setProperty('--my',e.clientY-box.top+'px');
+ });
+}
+$('#open').onclick=()=>menu.showModal();
 for(const b of all('[data-close]'))b.onclick=()=>b.closest('dialog').close();
-for(const a of all('dialog nav a'))a.onclick=()=>$('#navigation').close();
+for(const a of all('dialog nav a'))a.onclick=()=>menu.close();
 const host=$('#model');
 if(host){
  const rev=new URL(import.meta.url).search;
- import('./building.js'+rev).then(({pavilion})=>pavilion(host,motion.matches)).catch(()=>{
+ import('./building.js'+rev).then(({villa})=>villa(host,motion.matches)).catch(()=>{
   $('.study').classList.add('static');
   $('.hint').textContent='Concept rendering';
   host.removeAttribute('tabindex');host.removeAttribute('aria-label');

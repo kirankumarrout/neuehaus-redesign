@@ -1,6 +1,6 @@
 # Neuehaus
 
-The landing page presents Tide Pavilion, a concept model built from procedural geometry. It is separate from The Affluence, the residential project documented in the portfolio.
+The landing page presents Court Villa, a concept model built from procedural geometry. It is separate from The Affluence, the residential project documented in the portfolio.
 
 Run `npm start` with Node 18+ to build and preview on http://localhost:3000. Run `npm test` for syntax, build and static page checks. Netlify publishes `dist` after those checks. Set `SITE_URL` for canonical links and sitemap URLs. The default is https://neuehaus.in.
 

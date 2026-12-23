@@ -15,6 +15,7 @@ for(const route in pages){
  assert(html.includes('rel="canonical"'));
  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
+ for(const id of ["open","navigation"])assert(ids.includes(id));
  JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
  for(const [,ref] of html.matchAll(/(?:src|href)="([/#][^"]*)"/g)){
   if(ref.startsWith('#'))assert(ids.includes(ref.slice(1)));
@@ -26,6 +27,7 @@ for(const route in pages){
  for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
  if(route==='/'){
   assert(ids.includes('model'));
+  assert(html.includes("Court Villa"));
   for(const angle of ['orbit','plan','layers'])assert(html.includes('data-angle="'+angle+'"'));
  }
  if(route==='/work')assert.equal(html.match(/data-photo=/g).length,10);
@@ -43,7 +45,7 @@ const totals={
  shell:await sum(['index.html','app.js','styles.css']),
  fonts:await sum((await readdir(new URL('assets/fonts/',dist))).filter(n=>n.endsWith('.woff2')).map(n=>'assets/fonts/'+n)),
  renderer:await sum(['building.js','assets/three.module.min.js','assets/three.core.min.js']),
- poster:await bytes('assets/tide.webp')
+ poster:await bytes('assets/court.webp')
 };
 for(const [group,size] of Object.entries(totals)){
  assert(size<=budgets[group]*1024,group+' exceeds '+budgets[group]+' KiB');

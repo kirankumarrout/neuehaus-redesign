@@ -17,14 +17,14 @@ const cover=`
    ${link('/work/','Explore our work')}
   </div>
   <div class="object">${instrument()}
-   <div id="model" tabindex="0" role="group" aria-label="Tide Pavilion concept. Drag or use left and right arrow keys to turn the building.">
-    <img src="/assets/tide.webp" alt="Tide Pavilion architectural model">
+   <div id="model" tabindex="0" role="group" aria-label="Court Villa concept. Drag or use left and right arrow keys to turn the building.">
+    <img src="/assets/court.webp" alt="Court Villa architectural model">
    </div>
-   <div class="annotation"><span>Fig. 01</span> Tide Pavilion <span> / Concept</span></div>
+   <div class="annotation"><span>Fig. 01</span> Court Villa <span> / Concept</span></div>
   </div>
   <div class="bar">
    <a class="scroll" href="#residence">${icon('down')} <span>Selected work</span></a>
-   <div class="controls" role="group" aria-label="Pavilion view">
+   <div class="controls" role="group" aria-label="Villa view">
     <button data-angle="orbit" aria-pressed="true">Orbit</button>
     <button data-angle="layers" aria-pressed="false">Layers</button>
     <button data-angle="plan" aria-pressed="false">Plan</button>
