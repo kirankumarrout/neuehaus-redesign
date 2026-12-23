@@ -42,11 +42,23 @@ function createBuildingScene(host){
  const materials=[lantern,brass,stone,trim,paving,wood,metal,glass,grass,leaf,dark];
  const envScene=new T.Scene();envScene.background=new T.Color(0x9da9b0);
  const panels=[];for(const [x,y,z,w,h,color] of [[-5,5,3,6,4,0xfff3df],[5,3,-4,4,5,0xd6e7ff],[0,7,0,8,5,0xffffff]]){const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}));panel.position.set(x,y,z);panel.lookAt(0,0,0);envScene.add(panel);panels.push(panel)}
- const pmrem=new T.PMREMGenerator(renderer);const environment=pmrem.fromScene(envScene,.08);scene.environment=environment.texture;pmrem.dispose();panels.forEach(p=>{p.geometry.dispose();p.material.dispose()});
+ const pmrem=new T.PMREMGenerator(renderer);const environment=pmrem.fromScene(envScene,.08,.1,100,{size:economy?64:128});scene.environment=environment.texture;pmrem.dispose();panels.forEach(p=>{p.geometry.dispose();p.material.dispose()});
  glass.envMapIntensity=1.1;metal.envMapIntensity=.8;
  function box(x,y,z,w,h,d,mat=stone,parent=(y>=1.93&&y<3.78?upperGroup:world)){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
  // Pool House. Slabs and partitions are separate from the removable canopy.
- const water=new T.MeshPhysicalMaterial({color:0x397f83,roughness:.16,clearcoat:1,metalness:.16});
+ // Seamless ripple normal map for the long reflecting pool.
+ const size=128,pixels=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=x/size*Math.PI*2,v=y/size*Math.PI*2;
+  const wave=6*v+Math.sin(u*3+Math.sin(v*2));
+  const dx=12*Math.cos(wave)*Math.cos(3*u+Math.sin(v*2))+5*Math.sin(u*7+v*9);
+  const dy=28*Math.cos(wave)+12*Math.cos(11*v-2*u)+8*Math.sin(17*v+5*u);
+  pixels.set([128+dx,128+dy,252,255],(y*size+x)*4);
+ }
+ const ripples=new T.DataTexture(pixels,size,size);
+ ripples.wrapS=ripples.wrapT=T.RepeatWrapping;
+ ripples.repeat.set(3,1);ripples.magFilter=ripples.minFilter=T.LinearFilter;ripples.needsUpdate=true;
+ const water=new T.MeshPhysicalMaterial({color:0x28787c,roughness:.09,clearcoat:.64,metalness:.31,normalMap:ripples,envMapIntensity:1.55});
  const linen=new T.MeshStandardMaterial({color:0xd7b99a,roughness:.95});
  const shrub=new T.MeshStandardMaterial({color:0x87935d,roughness:1});
  materials.push(water,linen,shrub);
@@ -58,10 +70,10 @@ function createBuildingScene(host){
  box(0,.06,-.71,7.9,.19,4.92,stone);
  box(-1.04,.02,2.76,5.74,.18,2.12,trim);
  box(-1.04,.2,2.76,5.48,.018,1.87,water);
- for(let i=0;i<64;i++){
-  const x=random()*5.12-3.62,z=1.88+random()*1.72;
-  box(x,.219,z,.035+random()*.13,.003,.009,trim);
- }
+ // Flush stone coping and shadow joints around the terrace.
+ for(const z of [1.79,3.73])box(-1.04,.2,z,5.74,.042,.105,stone);
+ for(const x of [-3.84,1.76])box(x,.2,2.76,.105,.042,1.88,stone);
+ for(let i=0;i<9;i++)box(-3.61+i*.64,.242,3.73,.009,.002,.105,paving);
  for(let j=0;j<5;j++)box(2.91,.008,1.98+j*.408,1.87,.24-j*.045,.388,stone);
  for(let j=0;j<32;j++)box(-.05+j*.12,.25,1.08,.11,.026,1.32,wood);
  function glazing(x,y,z,width,height,n,side=false){
@@ -111,7 +123,32 @@ function createBuildingScene(host){
  box(0,3.78,-.48,7.95,.068,4.19,wood,roofGroup);
  box(0,3.848,-.48,8.04,.195,4.32,trim,roofGroup);
  box(-.39,4.043,-.81,6.94,.07,3.04,paving,roofGroup);
- for(let j=0;j<14;j++)box(-3.03+j*.153,4.113,-.98,.072,.067,2.33,wood,roofGroup);
+ // A shaded roof terrace, carried with the removable roof.
+ for(const x of [-3.32,-.49])for(const z of [-1.99,.85]){
+  box(x,4.11,z,.065,1.05,.065,metal,roofGroup);
+ }
+ for(const x of [-3.32,-.49])box(x,5.12,-.57,.08,.1,3.1,metal,roofGroup);
+ for(let i=0;i<21;i++){
+  const blade=box(-3.38+i*.147,5.21,-.57,.065,.11,3.18,wood,roofGroup);
+  blade.rotation.z=.35;
+ }
+ box(-1.9,4.11,-1.64,2.55,.27,.48,wood,roofGroup);
+ box(-1.9,4.38,-1.64,2.5,.09,.48,linen,roofGroup);
+ box(-1.9,4.11,-.66,1.05,.23,.51,stone,roofGroup);
+ // Glazed edge protection, bronze cap and planted parapet.
+ for(const z of [-2.5,1.55]){
+  box(0,4.1,z,7.8,.48,.025,glass,roofGroup);
+  box(0,4.58,z,7.88,.022,.035,brass,roofGroup);
+ }
+ for(const x of [-3.9,3.9]){
+  box(x,4.1,-.48,.025,.48,4.06,glass,roofGroup);
+  box(x,4.58,-.48,.035,.022,4.06,brass,roofGroup);
+ }
+ box(2.24,4.1,.95,2.91,.27,.4,stone,roofGroup);
+ for(let i=0;i<22;i++){
+  const plant=new T.Mesh(new T.IcosahedronGeometry(.14+random()*.085,0),i%3?leaf:shrub);
+  plant.position.set(.91+i*.126,4.4,.95);roofGroup.add(plant);
+ }
  for(const z of [-2.57,1.62])box(0,4.04,z,7.99,.09,.072,trim,roofGroup);
  for(const x of [-3.97,3.97])box(x,4.04,-.48,.07,.09,4.26,trim,roofGroup);
  for(let j=0;j<9;j++){
@@ -150,7 +187,7 @@ function createBuildingScene(host){
   for(const mesh of [...parent.children]){
    if(!mesh.isMesh)continue;
    mesh.updateMatrix();
-   const geometry=mesh.geometry.toNonIndexed();
+   const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
    geometry.applyMatrix4(mesh.matrix);
    if(!groups.has(mesh.material))groups.set(mesh.material,{position:[],normal:[],uv:[]});
    const attrs=groups.get(mesh.material);
@@ -167,15 +204,17 @@ function createBuildingScene(host){
  batch(world);batch(upperGroup);batch(roofGroup);
  const ground=new T.Mesh(new T.PlaneGeometry(35,35),new T.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=-.26;ground.receiveShadow=true;scene.add(ground);
  let distance=20,tilt=.47,zoom=1;
+ let dragY=0;
  let frame=0,last=0,phase=0,yaw=state.yaw,roof=0,warm=0,inView=true,drag=null,velocity=0;
  const amber=new T.Color(0xffb86d);
  let shadowAngle=Infinity,shadowRoof=-1,shadowWarm=-1;
  function tick(t){
   frame=0;
   if(dead||!state.active||!inView||document.hidden)return;
-  if(economy&&!state.paused&&last&&t-last<30){refresh();return}const dt=Math.min((t-last)/1000||.016,.05);last=t;
+  if(!state.paused&&last&&drag===null&&t-last<(economy?32:16)){refresh();return}const dt=Math.min((t-last)/1000||.016,.05);last=t;
   if(!state.paused){
    phase+=dt;
+   ripples.offset.set(phase*.021,phase*.044);
    if(drag===null){state.yaw+=velocity*dt*60;velocity*=Math.exp(-6*dt)}
   }
   const ease=state.paused?1:1-Math.exp(-(drag===null?8:22)*dt);
@@ -183,11 +222,12 @@ function createBuildingScene(host){
   tilt+=(state.tilt-tilt)*ease;zoom+=(state.zoom-zoom)*ease;
   const radius=distance*(1+.19*roof)/zoom,horizontal=radius*Math.cos(tilt);
   camera.position.set(horizontal*.615,1.7+radius*Math.sin(tilt),horizontal*.789);
-  camera.lookAt(0,1.7+roof*.55,0);
+  camera.lookAt(0,2.02+roof*.72,0);
   world.rotation.y=yaw+.23+(state.orbit?Math.sin(phase*.25)*.09:0);
-  upperGroup.position.y=roof*.85;roofGroup.position.y=roof*2.15;
+  upperGroup.position.y=roof*.85;roofGroup.position.y=roof*2.45;
   sun.color.set(0xfff1dd).lerp(amber,warm*.85);
   sun.position.set(-6+warm*4,10-warm*6,7);sky.intensity=2.15-warm*1.51;
+  scene.environmentIntensity=1-.68*warm;
   sun.intensity=3.5-2.8*warm;fill.intensity=1-.54*warm;
   glass.emissiveIntensity=warm*3.1;lantern.emissiveIntensity=warm*4.5;
   if(Math.abs(shadowAngle-world.rotation.y)>.012||Math.abs(shadowRoof-roof)>.015||Math.abs(shadowWarm-warm)>.015){
@@ -200,10 +240,12 @@ function createBuildingScene(host){
     Math.abs(state.warm-warm)+Math.abs(state.roof-roof)>.0001))refresh();
  }
  function refresh(){if(!frame&&!dead&&state.active&&inView&&!document.hidden)frame=requestAnimationFrame(tick)}
- const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(18.8,21.4/camera.aspect);camera.updateProjectionMatrix();refresh()};
+ const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;distance=Math.max(19.5,21.4/camera.aspect);camera.updateProjectionMatrix();refresh()};
  const observer=new ResizeObserver(resize);observer.observe(host);const visibility=new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;last=0}else refresh()});visibility.observe(host);
- const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
- api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap].forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove()}};
+ const options={signal:abort.signal};host.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;dragY=e.clientY;velocity=0;host.setPointerCapture(e.pointerId);host.classList.add('dragging')},options);host.addEventListener('pointermove',e=>{if(drag===null)return;const delta=(e.clientX-drag)*.008;velocity=Math.max(-.045,Math.min(.045,delta*.45));state.yaw+=delta;
+ if(e.pointerType==='mouse')state.tilt=T.MathUtils.clamp(state.tilt+(e.clientY-dragY)*.004,.05,1.35);
+ dragY=e.clientY;drag=e.clientX;refresh()},options);const release=()=>{drag=null;refresh();host.classList.remove('dragging')};for(const name of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(name,release,options);host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();control.rotate(e.key==='ArrowLeft'?-.2:.2)}},options);document.addEventListener('visibilitychange',refresh,options);
+ api={refresh,stop(){velocity=phase=0},wire(v){materials.forEach(m=>m.wireframe=v);refresh()},destroy(){cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();const geometries=new Set(),mats=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m))});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());[glass.map,stoneMap,paveMap,woodMap,ripples].forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove()}};
  if(fallback)fallback.hidden=true;host.classList.add('model-ready');resize();api.wire(state.wire);
  }).catch(()=>{if(!dead)host.classList.add('model-unavailable')});
  return control;

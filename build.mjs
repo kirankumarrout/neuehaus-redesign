@@ -11,7 +11,7 @@ vm.runInContext(data+'\n'+app.slice(0,app.indexOf('function menu(open)')),contex
 const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar","Neuehaus is an architecture, interiors, engineering and landscape design studio in Bhubaneswar, Odisha, India."],"/work":["Architectural Portfolio | Neuehaus","Explore original architectural and interior photographs from Neuehaus, including The Affluence residential project."],"/project/affluence":["The Affluence | Residential Architecture in Odisha | Neuehaus","Explore The Affluence, a two-storey residence in Odisha completed in 2020, through exterior and interior photography."],"/studio":["Architecture Studio in Bhubaneswar | Neuehaus","Meet the Neuehaus design practice and explore its integrated approach to architecture, interiors, engineering and landscape."],"/expertise":["Architecture, Interiors, Engineering & Landscape | Neuehaus","Explore four design disciplines at Neuehaus and discuss your architectural project with the Bhubaneswar studio."],"/contact":["Contact Neuehaus | Architecture Studio in Bhubaneswar","Contact Neuehaus at B.C Complex, Cuttack Road, Bhubaneswar, Odisha, to discuss your architectural project."]};
 const origin=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'studio-08';
+const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'neuehaus-sun';
 await writeFile(new URL('release.txt',dist),revision+'\n');
 const urls=[];
 for(const [route,[title,description]] of Object.entries(metadata)){

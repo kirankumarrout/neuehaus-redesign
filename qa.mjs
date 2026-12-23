@@ -12,6 +12,7 @@ for(const route of routes){
   await access(new URL('./dist/'+file,import.meta.url));
  }
  if(!route)assert(html.includes('class="cover-title"')&&html.includes('class="journey-film"'));
+ if(!route)for(const mode of ["photos","film","model"])assert(html.includes('data-hero-view="'+mode+'"'),"Missing cover mode "+mode);
  if(route==='work/')assert.equal(html.match(/data-gallery=/g)?.length,10);
  const title=html.match(/<title>(.*?)<\/title>/)?.[1];
  assert(title&&!titles.has(title),'Missing or duplicate title: '+route);titles.add(title);

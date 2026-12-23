@@ -13,9 +13,9 @@ const NH = {
   {file:'int-1',title:'The living room',category:'Interiors',caption:'The living room — The Affluence'}
  ],
  services:[
-  {title:'Architecture',number:'01',text:'From the first conversation to a resolved spatial vision. Explore form, proportion, circulation and the relationship between a building and its setting.',image:'5-1'},
-  {title:'Interiors',number:'02',text:'Spaces experienced from the inside out. A considered approach to layouts, materials, colour and the details that shape everyday life.',image:'int-1a'},
-  {title:'Engineering',number:'03',text:'Design supported by technical thinking. Bring architectural intent and engineering requirements into the same conversation.',image:'11-1'},
-  {title:'Landscape',number:'04',text:'A dialogue between built form and the outdoors. Consider arrival, planting, open space and the connection between a project and its surroundings.',image:'7-2'}
+  {title:'Architecture',number:'01',text:'We plan rooms around daylight, privacy and the route from the street to the front door. Plans and sections show how those choices work together.',image:'5-1'},
+  {title:'Interiors',number:'02',text:'We design the rooms you touch every day, from the height of a shelf to the way a timber panel meets stone.',image:'int-1a'},
+  {title:'Engineering',number:'03',text:'We coordinate spans, columns and service routes early, so a terrace can stay open and a ceiling can stay clear.',image:'11-1'},
+  {title:'Landscape',number:'04',text:'We use planting, shade and paving to shape the walk to the house and frame views from inside.',image:'7-2'}
  ]
 };
