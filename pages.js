@@ -63,7 +63,12 @@ export const pages={
   <div class="caption"><small>Selected residence</small><small>Odisha &nbsp; / &nbsp; 2020</small></div>
   <a href="/project/affluence/" class="feature"><h2>The <em>Affluence</em> <span>${icon('arrow')}</span></h2><div class="pan">${image(6)}</div></a>
   <div class="essay grid"><small>Inside the house</small><div><h3>Stone at the entrance.<br><em>Timber within.</em></h3><p>A double-height opening cuts through the front of the house. Beyond it, the rooms turn towards a sheltered garden.</p>${link('/project/affluence/','Visit the residence')}</div></div>
-  ${photos([8,2])}
+  <section class="passage" aria-label="A walk through The Affluence">
+   <div class="passageStage">
+    <div class="measure"><small>Through the residence</small><i></i><small>01 — 03</small></div>
+    <div class="strip">${photos([0,8,2])}</div>
+   </div>
+  </section>
  </section>
  <section class="split stone"><div class="pan">${image(5)}</div><div><small>Our practice</small><h2>From room<br>to <em>garden.</em></h2><p>We bring architecture, interiors, engineering and landscape together in one Bhubaneswar studio.</p>${link('/studio/','About Neuehaus')}</div></section>`,
  '/work':`

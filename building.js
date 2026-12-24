@@ -381,7 +381,11 @@ export function villa(host, reduced) {
   const travel=rect.height-stage.offsetHeight;
   const p=travel>1?clamp(-rect.top/travel,0,1):0;
   if(p>.01&&film)finish();
-  turn=p*1.25;tilt=.34+.18*p;zoom=1-.09*p;schedule();
+  // Ease the floors apart, pause at the section, then settle into the garden view.
+  spread=smooth(p,.03,.45)*(1-smooth(p,.55,.97));
+  turn=.98*smooth(p,0,1);tilt=.34+.1*p;zoom=1-.05*p;
+  stage.style.setProperty('--travel',p);
+  schedule();
  }
  function switchView(next){
   finish();auto=false;mode=next;
@@ -481,7 +485,7 @@ export function villa(host, reduced) {
  },{passive:false});
  host.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
-  finish();auto=false;drag=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);
+  finish();auto=false;turn=spin;tilt=pitch;spread=gap;drag=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);
  });
  host.addEventListener('pointermove',e=>{
   if(!drag||!e.isPrimary)return;

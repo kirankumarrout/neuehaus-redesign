@@ -1,7 +1,7 @@
 const $=selector=>document.querySelector(selector);
 const all=selector=>[...document.querySelectorAll(selector)];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const header=$('header'),reading=$('.reading'),menu=$('#navigation');
+const header=$('header'),reading=$('.reading'),menu=$('#navigation'),backTop=$('.return');
 try{
  if(sessionStorage.getItem('visited'))document.body.classList.add('returning');
  sessionStorage.setItem('visited','1');
@@ -9,7 +9,9 @@ try{
 function progress(){
  const max=document.documentElement.scrollHeight-innerHeight;
  header.classList.toggle('floating',scrollY>55);
- reading.style.transform='scaleX('+(max?Math.min(1,Math.max(0,scrollY/max)):0)+')';
+ const fraction=max?Math.min(1,Math.max(0,scrollY/max)):0;
+ reading.style.transform='scaleX('+fraction+')';
+ backTop.style.setProperty('--read',fraction);
 }
 progress();
 addEventListener('scroll',progress,{passive:true});
@@ -26,8 +28,11 @@ all('#navigation nav a').forEach((a,i)=>{
  a.onpointerenter=a.onfocus=photo;
 });
 if(matchMedia('(pointer:fine)').matches&&!motion.matches){
- for(const a of all('header nav a')){
-  a.onpointermove=e=>a.style.translate=(e.offsetX-a.clientWidth/2)*.16+'px '+(e.offsetY-a.clientHeight/2)*.2+'px';
+ for(const a of all('header nav a,.link,.expandVilla,.return,.reach')){
+  a.onpointermove=e=>{
+   const r=a.getBoundingClientRect();
+   a.style.translate=(e.clientX-r.left-r.width/2)*.09+'px '+(e.clientY-r.top-r.height/2)*.16+'px';
+  };
   a.onpointerleave=()=>a.style.translate='';
  }
  $('#model')?.addEventListener('pointermove',e=>{
@@ -51,11 +56,15 @@ if(host){
 if(!motion.matches&&'IntersectionObserver' in window){
  const reveal=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
-   entry.target.animate([{opacity:0,translate:'0 35px'},{opacity:1,translate:'0 0'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});
+   const node=entry.target;
+   const mask=node.matches('.pan,.window,.signature,h2,h3,.milestone img');
+   node.animate(mask?[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}]:
+    [{opacity:0,translate:'0 28px'},{opacity:1,translate:'0 0'}],
+    {duration:mask?920:720,easing:'cubic-bezier(.2,.8,.2,1)'});
    reveal.unobserve(entry.target);
   }
  },{threshold:.06});
- for(const node of all('.essay,.chapter:not(.archive) .print,.split>div:last-child,.feature h2,.invitation'))reveal.observe(node);
+ for(const node of all('.essay h3,.story .window,.pan,.milestone img,.split>div:last-child,.feature h2,.invitation,.signature'))reveal.observe(node);
 }
 const cards=all('[data-photo]');
 const viewer=$('#viewer'),image=$('#viewer img'),viewport=$('.viewport');
@@ -243,3 +252,115 @@ if(arrange)arrange.onclick=()=>{
  arrange.textContent=corner?'Try facing sofas':'Try corner seating';
  $('.walk').setAttribute('d',corner?'M104 250V212Q104 195 128 195H258Q275 195 275 178V55':'M104 250V212Q104 195 128 195H325V60');
 };
+
+// Keep native page scrolling. At narrow widths the strip is a touch carousel.
+const passage=$('.passage');
+if(passage){
+ const strip=$('.strip'),track=strip.firstElementChild,stage=$('.passageStage');
+ const wide=matchMedia('(min-width: 901px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+ let pending=false;
+ function travel(){
+  pending=false;
+  const span=Math.max(1,track.scrollWidth-strip.clientWidth);
+  const p=wide.matches?Math.max(0,Math.min(1,-passage.getBoundingClientRect().top/Math.max(1,passage.offsetHeight-stage.offsetHeight))):strip.scrollLeft/span;
+  track.style.transform=wide.matches?'translate3d('+(-p*span)+'px,0,0)':'';
+  stage.style.setProperty('--position',p);
+ }
+ function requestTravel(){if(!pending){pending=true;requestAnimationFrame(travel)}}
+ passage.addEventListener('focusin',e=>{
+  if(!wide.matches||!e.target.matches(':focus-visible'))return;
+  const items=[...track.children],i=items.indexOf(e.target);
+  if(i<0)return;
+  window.scrollTo({top:scrollY+passage.getBoundingClientRect().top+i/(items.length-1)*(passage.offsetHeight-stage.offsetHeight),behavior:'instant'});
+ });
+ wide.onchange=()=>{strip.scrollLeft=0;travel()};
+ strip.addEventListener('scroll',requestTravel,{passive:true});
+ window.addEventListener('scroll',requestTravel,{passive:true});
+ window.addEventListener('resize',requestTravel);
+ new ResizeObserver(requestTravel).observe(track);
+ travel();
+}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!motion.matches){
+ for(const node of all('.feature .pan,.archive[data-mode] .window,.passage .window,.directory a div')){
+  node.onpointermove=e=>{
+   if(node.closest('[data-mode=Spatial]'))return;
+   const r=node.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+   node.style.setProperty('--x',x+'px');node.style.setProperty('--y',y+'px');
+   node.style.rotate=(.5-y/r.height)+' '+(x/r.width-.5)+' 0 3deg';
+  };
+  node.onpointerleave=()=>node.style.rotate='';
+ }
+}
+const signature=$('.signature');
+signature.replaceChildren(...[...signature.textContent].map((letter,i)=>{
+ const span=document.createElement('span');span.textContent=letter;span.style.setProperty('--n',i);return span;
+}));
+if('IntersectionObserver' in window){
+ const appear=new IntersectionObserver(([e])=>{if(e.isIntersecting){signature.classList.add('signed');appear.disconnect()}});
+ appear.observe(signature);
+}else signature.classList.add('signed');
+backTop.onclick=e=>{
+ e.preventDefault();header.querySelector('a').focus({preventScroll:true});
+ window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
+};
+
+// Project a stack of twisted bronze plates without keeping a second WebGL context alive.
+function sculpture(figure){
+ const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ let degrees=0,press,frame=0;
+ const rad=Math.PI/180;
+ function paint(){
+  frame=0;
+  const w=canvas.width,h=canvas.height;
+  ctx.setTransform(w/640,0,0,h/460,0,0);ctx.clearRect(0,0,640,460);
+  const shadow=ctx.createRadialGradient(320,400,0,320,400,210);
+  shadow.addColorStop(0,'#000c');shadow.addColorStop(1,'#0000');
+  ctx.save();ctx.translate(0,300);ctx.scale(1,.25);ctx.fillStyle=shadow;ctx.fillRect(0,140,640,520);ctx.restore();
+  for(let i=0;i<17;i++){
+   const a=(degrees+i*5.4)*rad,y=352-i*15.6;
+   const r=171-32*Math.sin(i*Math.PI/16);
+   const points=[];
+   for(let j=0;j<64;j++){
+    const t=j*Math.PI/32;
+    const x=r*Math.cos(t),z=r*.59*Math.sin(t);
+    points.push([320+x*Math.cos(a)-z*Math.sin(a),y+.39*(x*Math.sin(a)+z*Math.cos(a))]);
+   }
+   for(let j=0;j<64;j++){
+    const [x,z]=points[j],[u,v]=points[(j+1)%64];
+    if(u>x)continue;
+    const slope=Math.atan2(v-z,x-u),shine=Math.max(0,Math.cos(slope+.5));
+    ctx.fillStyle=ctx.strokeStyle='hsl(36 39% '+(19+34*shine**5+24*shine**60)+'%)';
+    ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(u,v);ctx.lineTo(u,v+7);ctx.lineTo(x,z+7);ctx.closePath();ctx.fill();ctx.stroke();
+   }
+   const face=ctx.createLinearGradient(180,y-40,448,y+60);
+   face.addColorStop(0,'#f6e0ba');face.addColorStop(.46,'#ac824e');face.addColorStop(1,'#62503a');
+   ctx.fillStyle=face;ctx.strokeStyle='#ffedc980';
+   ctx.beginPath();for(const [x,z] of points)ctx.lineTo(x,z);
+   ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  const value=Math.floor(degrees);
+  canvas.setAttribute('aria-valuenow',value);
+  figure.querySelector('span').textContent=String(value).padStart(3,'0')+'°';
+ }
+ function turn(n){degrees=(n%360+360)%360;if(!frame)frame=requestAnimationFrame(paint)}
+ figure.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>turn(degrees+(i?15:-15)));
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  press=[degrees,e.clientX];canvas.setPointerCapture(e.pointerId);
+ };
+ canvas.onpointermove=e=>{if(press&&e.isPrimary)turn(press[0]+(e.clientX-press[1])*.7)};
+ canvas.onlostpointercapture=()=>press=null;
+ canvas.onkeydown=e=>{
+  const n={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5,Home:-degrees,End:359-degrees}[e.key];
+  if(typeof n==='number'){e.preventDefault();turn(degrees+n)}
+ };
+ figure.hidden=false;
+ if('IntersectionObserver' in window){
+  const firstPaint=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){paint();firstPaint.disconnect()}
+  },{rootMargin:'450px'});
+  firstPaint.observe(figure);
+ }else paint();
+}
+sculpture($('.maquette'));

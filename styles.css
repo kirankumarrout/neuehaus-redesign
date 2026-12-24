@@ -563,3 +563,73 @@ details[open] summary:after{content:'−'}
 .branch g path{transform-origin:0 0;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(9deg)}}
 @media(max-width:760px){.layoutStudy{grid-template-columns:1fr;padding-block:42px}.facts{gap:16px}}
+
+/* A walk through the residence */
+.measure{display:flex;align-items:center;gap:22px;margin:0 0 24px}
+.measure i{flex:1;height:10px;border-bottom:1px solid var(--stroke);background:repeating-linear-gradient(90deg,#a79c874d 0 1px,transparent 1px 14px);position:relative}
+.measure i:after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:#8e6936;transform-origin:left;transform:scaleX(var(--position,0))}
+.strip{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.strip .collection{display:flex;width:max-content;gap:3vw}
+.strip .print:nth-child(n){width:76vw;margin:0;scroll-snap-align:start}
+.strip .window{height:min(65vw,60svh)}
+.strip .window img{height:100%}
+.strip .label{font-size:clamp(21px,2.5vw,52px);padding:14px 0}
+@media(min-width:901px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+ .passage{height:255svh}
+ .passageStage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:78px}
+ .strip{overflow:clip;scroll-snap-type:none}
+ .strip .print:nth-child(n){width:min(68vw,107svh)}
+ .strip .window{height:min(46vw,58svh)}
+ .strip .collection{will-change:transform}
+ .study:not(.static){height:245svh}
+ .stage .instrument{transform:translate(-50%,-50%) rotate(calc(90deg * var(--travel,0)))}
+}
+/* Shared image transitions connect the archive and project introduction. */
+@media(prefers-reduced-motion:no-preference){
+ .feature .pan,.preview img,.arrival>img{view-transition-name:affluence}
+ ::view-transition-group(affluence){animation-duration:.72s;animation-timing-function:var(--ease)}
+ ::view-transition-old(affluence),::view-transition-new(affluence){height:100%;object-fit:cover}
+ header{view-transition-name:masthead}
+ #navigation[open] nav a{animation-name:unfold}
+ .link,.reach,.expandVilla,.return{transition:translate .28s var(--ease),background .3s,color .3s}
+ .feature,.print,.directory a{perspective:1200px}
+ .feature .pan,.window,.directory a div{transition:rotate .35s var(--ease)}
+ .signed span{animation:sign .95s var(--ease) calc(var(--n)*45ms) backwards}
+ .return:hover path{animation:rise .58s var(--ease)}
+ .maquette canvas{animation:enter .7s var(--ease)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .feature .pan:hover,.archive:not([data-mode=Spatial]) .window:hover,.passage .window:hover{cursor:none}
+ :is(.feature .pan,.archive:not([data-mode=Spatial]) .window,.passage .window):hover:after{
+  content:'View ↗';position:absolute;z-index:3;top:var(--y,50%);left:var(--x,50%);translate:-50% -50%;display:grid;place-items:center;width:74px;aspect-ratio:1;border-radius:50%;background:#f5f2ebee;color:var(--deep);font:11px Plex;pointer-events:none}
+}
+@keyframes sign{from{translate:0 95%;opacity:0}}
+@keyframes rise{48%{translate:0 -34px;opacity:0}49%{translate:0 30px;opacity:0}}
+footer{background:radial-gradient(ellipse at 76% 34%,#302b22,#111210 47%,#101110);padding-top:42px}
+.foothead{border-bottom:1px solid #bda27b52;padding-bottom:20px}
+.return,.maquette figcaption{display:flex;align-items:center;justify-content:space-between;gap:16px;font:11px Plex;text-transform:uppercase;letter-spacing:.08em}
+.return svg{width:44px;fill:none;stroke:var(--gold);stroke-width:1.3}
+.return circle{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--read,0));transform:rotate(-90deg);transform-origin:center}
+.closing{display:grid;align-items:center;grid-template-columns:1.18fr 1fr;gap:3vw;padding:4vw 0}
+.closing small{color:var(--gold)}
+.closing .invitation{display:block;font-size:7.7vw;line-height:1.04;margin:22px 0}
+.closing .invitation span{display:inline-block;font-size:.52em;margin-left:.28em;color:var(--gold)}
+.maquette{margin:0;min-width:0}
+.maquette canvas{width:100%;display:block;touch-action:pan-y;cursor:grab;aspect-ratio:640/460}
+.maquette canvas:active{cursor:grabbing}
+.maquette figcaption{max-width:270px;margin:auto}
+.maquette button{width:44px;display:grid;place-items:center;font-size:21px}
+.maquette button:hover{color:var(--gold)}
+.signature{display:flex;justify-content:space-between;font:400 14vw/.98 DM;letter-spacing:-.068em;overflow:hidden;text-transform:uppercase;color:var(--gold);padding-right:.07em}
+.signature span{display:block}
+@media(max-width:700px){
+ .closing{grid-template-columns:1fr;padding:42px 0}
+ .closing .invitation{font-size:13vw}
+ .maquette{width:min(100%,400px);justify-self:center}
+ .foothead{align-items:center}
+ .return{font-size:10px;gap:6px}
+ .return svg{width:34px}
+ .measure{gap:8px}
+ .measure small{font-size:9px}
+ .signature{margin-bottom:14px}
+}

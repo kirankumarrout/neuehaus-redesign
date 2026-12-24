@@ -15,6 +15,9 @@ for(const route in pages){
  assert(html.includes('rel="canonical"'));
  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
+ assert(html.includes('class="return" href="#top"'));
+ assert(html.includes('class="maquette"')&&html.includes('aria-label="Rotate bronze sculpture"'));
+ assert(html.includes('class="signature"'));
  for(const id of ["open","navigation"])assert(ids.includes(id));
  JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
  for(const [,ref] of html.matchAll(/(?:src|href)="([/#][^"]*)"/g)){
@@ -27,6 +30,8 @@ for(const route in pages){
  for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
  if(route==='/'){
   assert(ids.includes('model'));
+  const strip=html.split('<div class="strip">')[1].split('</section>')[0];
+  assert.equal(strip.match(/data-photo=/g).length,3);
   for(const [field,choices] of Object.entries({
    Light:['Morning','Afternoon','Golden hour','Twilight','Night'],
    Facade:['Travertine','Marble','Concrete'],Screen:['Oak','Walnut','Brass','Glass']

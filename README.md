@@ -32,3 +32,9 @@ The Affluence chapter links lead to the exterior, interiors and material details
 The studio and discipline templates live in practice.js. The engineering frame and interior furniture study illustrate design decisions. They are schematic. The four service pages link to an editable enquiry with the selected discipline.
 
 The contact form prepares a draft entirely in the browser. The visitor chooses a recipient in WhatsApp or opens an email to the studio. There is no server-side submission. The Google Maps address search loads when the map is expanded.
+
+## Release 5 · Motion and footer
+
+On desktop, scrolling separates and reassembles Court Villa and moves through three photographs of The Affluence. Narrow screens and reduced-motion preferences use a native swipe strip. The project image transition uses browser view transitions where available.
+
+The footer sculpture projects seventeen rotated elliptical plates onto a canvas. Drag horizontally, use the arrow buttons or focus the sculpture and use arrow keys, Home or End. It draws on approach and user input only. Back to top returns focus to the home link. The site remains silent.

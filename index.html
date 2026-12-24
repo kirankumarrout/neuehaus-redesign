@@ -38,8 +38,15 @@
  <div class="menuPhoto"><img src="/assets/af1.webp" loading="lazy" alt=""></div><button data-close>Close {{close}}</button><nav aria-label="All pages"><a href="/">Home</a>{{nav}}<a href="/contact/">Contact</a></nav></dialog>
 <main id="content">{{content}}</main>
 <footer>
- <div class="foothead">{{wordmark}}<a href="#top">Return to top ↑</a></div>
- <a class="invitation" href="/contact/">Let’s <em>collaborate.</em> <span>{{arrow}}</span></a>
+ <div class="foothead">{{wordmark}}<a class="return" href="#top">Back to top <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/><path d="M24 33V15m-7 7 7-7 7 7"/></svg></a></div>
+ <div class="closing">
+  <div><small>Neuehaus &nbsp; / &nbsp; Bhubaneswar</small><a class="invitation" href="/contact/">Let’s<br><em>collaborate.</em> <span>{{arrow}}</span></a></div>
+  <figure class="maquette" hidden>
+   <canvas width="640" height="460" tabindex="0" role="slider" aria-label="Rotate bronze sculpture" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+   <figcaption><button aria-label="Rotate left">{{prev}}</button><small>Fold &nbsp; / &nbsp; <span>000°</span></small><button aria-label="Rotate right">{{next}}</button></figcaption>
+  </figure>
+ </div>
+ <div class="signature" aria-hidden="true">Neuehaus</div>
  <div class="footrow"><div><a href="mailto:info.neuehaus@gmail.com">info.neuehaus@gmail.com</a><br><a href="tel:+919078072597">+91 90780 72597</a></div><nav>{{nav}}</nav><span>© {{year}} Neuehaus</span></div>
 </footer>
 <dialog id="viewer" aria-label="Photograph viewer">
