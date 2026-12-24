@@ -40,7 +40,15 @@ for(const route in pages){
   assert(html.includes("Court Villa"));
   for(const angle of ['orbit','plan','layers','frame','drawing','cut','inside'])assert(html.includes('data-angle="'+angle+'"'));
  }
- if(route==='/work')assert.equal(html.match(/data-photo=/g).length,10);
+ if(route==='/work'){
+  assert.equal(new Set([...html.matchAll(/data-photo="(\d+)"/g)].map(m=>m[1])).size,10);
+  for(const mode of ['Editorial','Cinematic','Spatial','Index'])assert(html.includes('<button data-mode="'+mode+'"'));
+  assert(html.includes('data-filter="Saved"')&&ids.includes('save'));
+ }
+ if(route==='/project/affluence'){
+  for(const chapter of ['approach','rooms','palette'])assert(ids.includes(chapter));
+  assert(html.includes('/contact/?project=affluence'));
+ }
 }
 for(const [,font] of (await read('styles.css')).matchAll(/url\(\/(assets\/fonts\/[^)]+)\)/g))await access(new URL(font,dist));
 for(const asset of ['building.js','assets/three.module.min.js','assets/three.core.min.js'])await access(new URL(asset,dist));

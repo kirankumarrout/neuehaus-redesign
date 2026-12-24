@@ -55,7 +55,7 @@ if(!motion.matches&&'IntersectionObserver' in window){
    reveal.unobserve(entry.target);
   }
  },{threshold:.06});
- for(const node of all('.essay,.print,.split>div:last-child,.feature h2,.invitation'))reveal.observe(node);
+ for(const node of all('.essay,.chapter:not(.archive) .print,.split>div:last-child,.feature h2,.invitation'))reveal.observe(node);
 }
 const cards=all('[data-photo]');
 const viewer=$('#viewer'),image=$('#viewer img'),viewport=$('.viewport');
@@ -69,7 +69,7 @@ function show(step=0){
  index=(index+step+pool.length)%pool.length;
  zoom(false);
  const source=pool[index].querySelector('img');
- image.src=source.src;image.alt=source.alt;
+ savedState();image.src=source.src;image.alt=source.alt;
  $('#viewer span').textContent=(index+1)+' / '+pool.length+'   '+source.alt;
  if(!motion.matches)image.animate([{opacity:.25},{opacity:1}],340);
 }
@@ -83,35 +83,105 @@ viewer.onkeydown=e=>{
  if(e.key==='ArrowLeft')show(-1);
  if(e.key==='ArrowRight')show(1);
 };
-let touchX;
-viewport.ontouchstart=e=>touchX=e.touches[0].clientX;
-viewport.ontouchend=e=>{
- const dx=e.changedTouches[0].clientX-touchX;
- if(!viewer.classList.contains('zoomed')&&Math.abs(dx)>55)show(dx<0?1:-1);
+const archive=$('.archive');
+let saved=new Set();
+try{
+ const keys=JSON.parse(localStorage.getItem('nh.photos')||'[]');
+ if(Array.isArray(keys))saved=new Set(keys);
+}catch{}
+const keyOf=card=>card.querySelector('img').getAttribute('src');
+function savedState(){
+ const active=saved.has(keyOf(pool[index]));
+ $('#save').setAttribute('aria-pressed',String(active));
+ $('#save').textContent=active?'Saved ✓':'Save';
+}
+$('#save').onclick=()=>{
+ const key=keyOf(pool[index]);
+ if(saved.has(key))saved.delete(key);else saved.add(key);
+ savedState();
+ try{localStorage.setItem('nh.photos',JSON.stringify([...saved]))}
+ catch{$('#save').textContent=saved.has(key)?'Saved for now':'Save'}
 };
+function swipe(node,move){
+ let start;
+ node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ node.addEventListener('touchend',e=>{
+  if(!start||viewer.classList.contains('zoomed')&&viewer.open)return;
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)move(dx<0?1:-1);
+  start=null;
+ });
+}
+swipe(viewport,show);
 const query=new URLSearchParams(location.search);
-if($('#layout')){
- const filters=all('[data-filter]');
- function apply(active){
-  const name=active.dataset.filter;
-  for(const button of filters)button.setAttribute('aria-pressed',String(button===active));
-  let count=0;
-  for(const card of cards){
-   card.hidden=name!=='All'&&card.dataset.type!==name;
-   if(!card.hidden)card.querySelector('small').textContent=String(++count).padStart(2,'0');
-  }
-  history.replaceState(null,'',location.pathname+(name==='All'?'':'?filter='+name));
+if(archive){
+ const filters=all('[data-filter]'),modes=all('button[data-mode]');
+ let filter=filters.find(b=>b.dataset.filter===query.get('filter'))||filters[0];
+ let mode=modes.find(b=>b.dataset.mode===query.get('view'))||modes[0];
+ let slide=0,visible=[];
+ const turn=$('.turn'),folio=$('.folio');
+ function select(step=0){
+  if(!visible.length)return;
+  slide=(slide+step+visible.length)%visible.length;
+  const spatial=mode.dataset.mode==='Spatial',cinema=mode.dataset.mode==='Cinematic';
+  turn.hidden=!(cinema||spatial)||visible.length===1;
+  turn.querySelector('small').textContent=(slide+1)+' / '+visible.length;
+  visible.forEach((card,i)=>{
+   let distance=i-slide;
+   if(Math.abs(distance)>visible.length/2)distance-=Math.sign(distance)*visible.length;
+   card.dataset.side=distance===0?'center':distance===1?'right':distance===-1?'left':'away';
+   card.inert=(cinema||spatial)&&distance!==0;
+  });
  }
- filters.forEach(button=>button.onclick=()=>apply(button));
- apply(filters.find(b=>b.dataset.filter===query.get('filter'))||filters[0]);
- $('#layout').onclick=e=>{
-  const list=$('.collection').classList.toggle('list');
-  e.target.textContent=list?'Grid view':'List view';
- };
+ function apply(){
+  const name=filter.dataset.filter,view=mode.dataset.mode;
+  filters.forEach(b=>b.setAttribute('aria-pressed',String(b===filter)));
+  modes.forEach(b=>b.setAttribute('aria-pressed',String(b===mode)));
+  archive.dataset.mode=view;
+  visible=cards.filter(card=>{
+   card.hidden=name==='Saved'?!saved.has(keyOf(card)):name!=='All'&&card.dataset.type!==name;
+   return !card.hidden;
+  });
+  visible.forEach((c,i)=>{
+   c.querySelector('small').textContent=String(i+1).padStart(2,'0');
+   if(view==='Spatial'||view==='Cinematic')c.querySelector('img').loading='eager';
+  });
+  $('#total').textContent=visible.length+(visible.length===1?' view':' views');
+  $('#noSaved').hidden=!!visible.length;folio.hidden=!visible.length;
+  slide=0;select();
+  const params=new URLSearchParams();
+  if(name!=='All')params.set('filter',name);
+  if(view!=='Editorial')params.set('view',view);
+  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));
+  if(!motion.matches)folio.animate([{clipPath:'inset(0 0 12% 0)',opacity:.45},{clipPath:'inset(0)',opacity:1}],380);
+ }
+ filters.forEach(b=>b.onclick=()=>{filter=b;apply()});
+ modes.forEach(b=>b.onclick=()=>{mode=b;apply()});
+ turn.firstElementChild.onclick=()=>select(-1);
+ turn.lastElementChild.onclick=()=>select(1);
+ swipe(folio,d=>{if(!turn.hidden)select(d)});
+ document.addEventListener('keydown',e=>{
+  if($('dialog[open]')||turn.hidden||folio.hidden)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(e.key==='ArrowLeft'?-1:1)}
+ });
+ viewer.addEventListener('close',()=>{
+  const last=pool[index];
+  if(filter.dataset.filter==='Saved')apply();
+  if(visible.includes(last)){
+   select(visible.indexOf(last)-slide);
+   if(!turn.hidden)last.focus({preventScroll:true});
+  }
+ });
+ apply();
 }
 const form=$('form');
 if(form){
  const options=form.elements.service;
+ if(query.get('project')==='affluence'){
+  form.querySelector('small').textContent='Project enquiry / The Affluence';
+  options.value='Architecture';
+  form.elements.brief.value='I’m interested in a residence inspired by The Affluence. ';
+ }
  if([...options.options].some(o=>o.value===query.get('service')))options.value=query.get('service');
  form.onsubmit=e=>{
   e.preventDefault();

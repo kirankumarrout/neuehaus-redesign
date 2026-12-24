@@ -20,3 +20,9 @@ The frame is schematic. The cutting plane, line drawing and exploded assembly us
 Explore 3D includes five lighting studies from morning to night. Pair travertine, marble or concrete with oak, walnut, brass or glass screens. These settings are temporary. Reset or close the explorer to return to afternoon, travertine and oak. The sun paths and interior lighting are artistic approximations.
 
 The pool uses a cached mirrored camera for exterior and exploded views. Water and foliage motion run only while the explorer is visible and reduced motion is off.
+
+## Release 3 · Portfolio and project stories
+
+The Work gallery supports Editorial, Cinematic, Spatial and Index layouts. The current layout and category are reflected in the URL. Open a photograph to save or remove it. Bookmarks use the asset path in browser storage and fall back to memory if storage is unavailable. Swipe or use arrow keys in the two slide layouts and the full-screen viewer.
+
+The Affluence chapter links lead to the exterior, interiors and material details. Its enquiry link pre-fills an editable brief on the contact page. The overhead view is a project image, not a measured floor plan.
