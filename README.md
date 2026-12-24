@@ -38,3 +38,11 @@ The contact form prepares a draft entirely in the browser. The visitor chooses a
 On desktop, scrolling separates and reassembles Court Villa and moves through three photographs of The Affluence. Narrow screens and reduced-motion preferences use a native swipe strip. The project image transition uses browser view transitions where available.
 
 The footer sculpture projects seventeen rotated elliptical plates onto a canvas. Drag horizontally, use the arrow buttons or focus the sculpture and use arrow keys, Home or End. It draws on approach and user input only. Back to top returns focus to the home link. The site remains silent.
+
+## Release 6 · Delivery and checks
+
+The build generates page-specific social previews, structured data and an image sitemap. Set SITE_URL to the production origin when changing domains. Keep a 640px-wide WebP in assets/small for every project photo. The full-screen viewer uses the originals.
+
+The 3D viewer imports its renderer only when visible. Data Saver, limited memory, software graphics or an unavailable capability check keep the poster until Explore 3D is selected. A one-pixel worker probe returns a boolean and stores no device data. Two-finger zoom is scoped to the open viewer. Automatic resolution adjustment limits GPU work during slower frames.
+
+Run npm test to check all ten documents, internal assets, social metadata, schema and page budgets. When deploying, compare /release.txt with the expected Git commit before treating a build as live.

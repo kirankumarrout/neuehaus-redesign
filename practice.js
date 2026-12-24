@@ -1,3 +1,4 @@
+import {questions} from './discovery.js';
 import {NH} from './data.js';
 import {icon,link} from './system.js';
 const services=NH.services;
@@ -87,4 +88,4 @@ export const contact=`<section class="brief">
  <output aria-live="polite"></output>
  <div id="review" hidden><h2>Review your brief</h2><pre></pre><p>Choose an app and send the draft there. For WhatsApp, select the recipient yourself.</p>
  <div><a id="mailDraft">Open email</a><a id="shareDraft" target="_blank" rel="noopener noreferrer">Share via WhatsApp</a><button type="button" id="copyBrief">Copy brief</button></div></div>
- </form></section>`;
+ </form></section><section class="practiceProcess" id="questions"><div><small>Before we meet</small><h2>Common <em>questions.</em></h2></div>${sequence(questions)}</section>`;

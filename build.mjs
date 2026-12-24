@@ -1,11 +1,12 @@
+import {discovery,dimensions,responsive} from './discovery.js';
 import {serviceMeta} from './practice.js';
 import {icon,mark,wordmark,navigation} from './system.js';
-import {readFile,writeFile,copyFile,cp,mkdir,rm} from 'node:fs/promises';
+import {readdir,readFile,writeFile,copyFile,cp,mkdir,rm} from 'node:fs/promises';
 import {pages} from './pages.js';
 const dist=new URL('./dist/',import.meta.url);
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist);
-for(const file of ['styles.css','app.js','building.js','_headers','_redirects']){
+for(const file of ['styles.css','app.js','capability.js','building.js','_headers','_redirects']){
  await copyFile(new URL(file,import.meta.url),new URL(file,dist));
 }
 await cp(new URL('./assets/',import.meta.url),new URL('./assets/',dist),{recursive:true});
@@ -17,14 +18,20 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','
 
 const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'atelier';
 await writeFile(new URL('assets/favicon.svg',dist),mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" color="#BDA27B" '));
+const sizes=new Map();
+for(const file of await readdir(new URL('assets/',dist))){
+ if(file.endsWith('.webp'))sizes.set(file,dimensions(await readFile(new URL('assets/'+file,dist))));
+}
 const urls=[];
 for(const [route,content] of Object.entries(pages)){
  const path=route==='/'?'/':route+'/';
  const url=origin+path;
- urls.push(url);
+ const images=[...new Set([...content.matchAll(/<img src="(\/assets\/[^"]+)"/g)].map(m=>origin+m[1]))];
+ urls.push({url,images});
  const nav=navigation(route);
  const [title,description]=metadata[route];
- const values={mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'||route==='/expertise/architecture'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content,revision,year:new Date().getFullYear()};
+ const {schema,social,caption}=discovery(route,origin,url,title,description);
+ const values={schema,social:esc(social),caption:esc(caption),mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'||route==='/expertise/architecture'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content:responsive(content,sizes),revision,year:new Date().getFullYear()};
  const html=template.replace(/{{(\w+)}}/g,(_,key)=>values[key]);
  const dir=new URL('.'+path,dist);
  await mkdir(dir,{recursive:true});
@@ -32,5 +39,5 @@ for(const [route,content] of Object.entries(pages)){
 }
 await writeFile(new URL('release.txt',dist),revision+'\n');
 await writeFile(new URL('robots.txt',dist),'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
-await writeFile(new URL('sitemap.xml',dist),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+esc(url)+'</loc></url>').join('')+'</urlset>');
+await writeFile(new URL('sitemap.xml',dist),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+urls.map(({url,images})=>'<url><loc>'+esc(url)+'</loc>'+images.map(src=>'<image:image><image:loc>'+esc(src)+'</image:loc></image:image>').join('')+'</url>').join('')+'</urlset>');
 console.log('Static website and ten crawlable pages built in dist/.');

@@ -23,7 +23,7 @@ h1,h2,h3,.invitation,#navigation nav{font:400 clamp(58px,8.8vw,200px)/.98 Bodoni
 h3{font-size:clamp(44px,5.7vw,134px)}
 em{font-weight:400}
 small,.annotation,.controls,.scroll,.filter,form label,.foothead{font:400 clamp(10px,.8vw,14px)/1.5 Plex,monospace;letter-spacing:.1em;text-transform:uppercase}
-img{display:block;width:100%;object-fit:cover}
+img{height:auto;display:block;width:100%;object-fit:cover}
 .skip{position:fixed;z-index:99;top:-80px;background:white;color:black;padding:12px}
 .skip:focus{top:0}
 header,nav,.bar,.controls,.caption,.filter,.filter div,.label,.specs,.foothead,.footrow,.invitation,#viewer>div:not(.viewport){display:flex;align-items:center;justify-content:space-between}
@@ -632,4 +632,43 @@ footer{background:radial-gradient(ellipse at 76% 34%,#302b22,#111210 47%,#101110
  .measure{gap:8px}
  .measure small{font-size:9px}
  .signature{margin-bottom:14px}
+}
+
+/* Mobile and keyboard refinements */
+.home header:not(.floating){background:#161715}
+.home header:not(.floating):before{content:'';position:absolute;inset:0 calc(-1 * var(--edge));background:#161715;z-index:-1}
+.roomStudy .scenes strong{color:#624625}
+.study.lightweight{height:auto}
+#model:not(.ready){cursor:default}
+.expandVilla[aria-busy=true]{opacity:.65}
+:where(button,a,input,textarea,select,[tabindex]){scroll-margin-block:95px 20px}
+:is(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(pointer:coarse){
+ .controls button,.turn button,.filter button{min-width:36px;min-height:44px}
+ #viewer button,.storyNav a,.footrow a{display:inline-flex;align-items:center;min-height:44px}
+ .storyNav{padding-block:4px}
+ .filter button{min-width:28px}
+ .footrow nav{flex-wrap:wrap}
+}
+@media(max-width:359px){
+ .controls{gap:2px;font-size:9px}
+ .controls button{min-width:32px}
+ .deck>div{gap:0 3px}
+ .deck button{padding-inline:4px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .stage{min-height:390px;padding-top:48px;display:flex}
+ .stage .lead{width:39%;text-align:left;align-self:center;margin-bottom:44px}
+ .stage .lead h1{font-size:7vw}
+ .stage .lead p,.stage .annotation,.stage .replay{display:none}
+ .stage .object{position:absolute;inset:15% 0 16% 40%;height:auto}
+ .stage #model{inset:0}
+ .stage .bar{position:absolute;inset:auto var(--edge) 0;height:54px}
+ .stage .lead .link{font-size:12px;padding:9px;gap:4px}
+ .home header:not(.floating){height:54px}
+ .finishes select{max-width:13vw}
+}
+@media(prefers-reduced-motion:reduce){
+ .gardenStudy img,.branch path{animation:none}
+ .home .draft{display:none}
 }

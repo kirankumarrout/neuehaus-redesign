@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,13 +10,18 @@
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{url}}">
-<meta property="og:image" content="{{origin}}/assets/af1.webp">
+<meta property="og:image" content="{{social}}">
+<meta property="og:image:alt" content="{{caption}}">
+<meta property="og:site_name" content="Neuehaus">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="preload" href="/assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" crossorigin>
 <link rel="preload" href="/assets/fonts/bodoni-moda-latin-wght-normal.woff2" as="font" crossorigin>
 <link rel="stylesheet" href="/styles.css?v={{revision}}">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Neuehaus","telephone":"+91 90780 72597","email":"info.neuehaus@gmail.com","address":{"@type":"PostalAddress","streetAddress":"B.C Complex, Cuttack Road, 2nd Lane","addressLocality":"Bhubaneswar","addressRegion":"Odisha","postalCode":"751006","addressCountry":"IN"}}</script>
+<script type="application/ld+json">{{schema}}</script>
 <script type="module" src="/app.js?v={{revision}}"></script>
 </head>
 <body id="top" class="{{page}}">

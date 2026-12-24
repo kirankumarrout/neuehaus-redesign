@@ -1,10 +1,11 @@
 // Court Villa — a terraced house overlooking a reflecting pool.
 import * as T from './assets/three.module.min.js';
 
-export function villa(host, reduced) {
- const compact=matchMedia('(max-width:760px)').matches;
+export function villa(host, reduced, limited=false) {
+ const compact=limited||matchMedia('(max-width:900px), (pointer:coarse)').matches;
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,compact?1.4:1.65));
+ let ceiling=limited?1:compact?1.35:1.65;
+ let slowFrames=0;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;
@@ -248,12 +249,14 @@ export function villa(host, reduced) {
  const descriptions={orbit:'Drag to orbit. Use + and − to zoom.',inside:'Drag to look around the ground floor.',layers:'The roof and upper floor lift away from the terrace.',frame:'A schematic view of columns and beams.',drawing:'Linework traced from the villa geometry.',cut:'The front half is cut away to reveal the interior.',plan:'A roofless view of the upper storey.'};
  let mode='orbit',turn=0,tilt=.34,zoom=1,spread=0,spin=0,pitch=.34,scale=1,gap=0;
  let raf=0,seen=false,previous=0,drag,step=-1,showPins=false,auto=true;
- let film=!reduced&&!document.body.classList.contains('returning')&&scrollY<5;
+ let film=!limited&&!reduced&&!document.body.classList.contains('returning')&&scrollY<5;
  let startTime=0,chapter=-1,dirty=true;
  const clamp=T.MathUtils.clamp;
  const smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b);
  function resize(){
-  const aspect=host.clientWidth/Math.max(host.clientHeight,1);
+  const aspect=Math.max(1,host.clientWidth)/Math.max(host.clientHeight,1);
+  const pixels=Math.max(1,host.clientWidth*host.clientHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,ceiling,Math.sqrt((compact?950000:2100000)/pixels)));
   const h=Math.max(4.95,6.84/aspect);
   camera.left=-h*aspect;camera.right=h*aspect;camera.top=h;camera.bottom=-h;
   perspective.aspect=aspect;
@@ -340,7 +343,14 @@ export function villa(host, reduced) {
  function tick(time){
   raf=0;
   if(!seen||document.hidden)return;
+  const elapsed=time-previous;
+  if(!reduced&&elapsed>32&&elapsed<120)slowFrames++;
+  else slowFrames=0;
+  if(slowFrames>=8&&ceiling>.9){
+   ceiling=Math.max(.9,ceiling-.25);slowFrames=0;resize();
+  }
   if(film){
+   previous=time;
    if(!startTime)startTime=time;
    const p=(time-startTime)/4600;
    if(p<1){build(p);draw();schedule();return}
@@ -365,7 +375,7 @@ export function villa(host, reduced) {
  let ambientTimer;
  function ambient(){
   clearInterval(ambientTimer);
-  if(reduced||!seen||document.hidden||!dialog.open)return;
+  if(reduced||limited||!seen||document.hidden||!dialog.open)return;
   ambientTimer=setInterval(()=>{
    if(!group.visible||mode==='plan')return;
    const t=performance.now()*.001;
@@ -483,6 +493,17 @@ export function villa(host, reduced) {
   if(!dialog.open||e.ctrlKey)return;
   e.preventDefault();magnify(clamp(-e.deltaY*.002,-.22,.22));
  },{passive:false});
+ let distance=0;
+ const separation=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+ host.addEventListener('touchstart',e=>{
+  if(dialog.open&&e.touches.length===2){drag=null;distance=separation(e.touches)}
+ },{passive:true});
+ host.addEventListener('touchmove',e=>{
+  if(!distance||!dialog.open||e.touches.length!==2)return;
+  const next=separation(e.touches);
+  if(next>0){magnify(Math.log(next/distance));distance=next}
+ },{passive:true});
+ for(const event of ['touchend','touchcancel'])host.addEventListener(event,()=>distance=0);
  host.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
   finish();auto=false;turn=spin;tilt=pitch;spread=gap;drag=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId);

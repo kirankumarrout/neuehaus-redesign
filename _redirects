@@ -1,1 +1,1 @@
-/* /index.html 200
+# Static pages resolve directly. Missing paths must return HTTP 404.

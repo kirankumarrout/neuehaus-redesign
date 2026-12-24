@@ -47,11 +47,60 @@ for(const a of all('dialog nav a'))a.onclick=()=>menu.close();
 const host=$('#model');
 if(host){
  const rev=new URL(import.meta.url).search;
- import('./building.js'+rev).then(({villa})=>villa(host,motion.matches)).catch(()=>{
-  $('.study').classList.add('static');
+ const study=$('.study'),open=$('.expandVilla'),controls=$('.stage .controls');
+ const connection=navigator.connection;
+ // Avoid running an animated assembly on a software rasterizer.
+ function needsManualStart(){
+  return new Promise(resolve=>{
+   let worker;
+   try{worker=new Worker(new URL('./capability.js'+rev,import.meta.url))}
+   catch{resolve(true);return}
+   const finish=manual=>{clearTimeout(timer);worker.terminate();resolve(manual)};
+   const timer=setTimeout(()=>finish(true),2500);
+   worker.onmessage=e=>finish(e.data);
+   worker.onerror=()=>finish(true);
+  });
+ }
+ let limited=!!(connection?.saveData||/2g/.test(connection?.effectiveType)||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2);
+ let pending;
+ function fallback(){
+  study.classList.add('static');
   $('.hint').textContent='Concept rendering';
-  host.removeAttribute('tabindex');host.removeAttribute('aria-label');
- });
+  host.classList.remove('ready');host.removeAttribute('tabindex');host.removeAttribute('aria-label');
+  if($('#explorer').open)$('#explorer').close();
+ }
+ function loadModel(explore=false){
+  if(pending)return;
+  open.disabled=true;
+  open.firstChild.textContent='Loading… ';
+  open.setAttribute('aria-busy','true');
+  pending=import('./building.js'+rev).then(({villa})=>{
+   villa(host,motion.matches,limited);
+   host.querySelector('canvas').addEventListener('webglcontextlost',fallback,{once:true});
+   open.firstChild.textContent='Explore 3D ';
+   controls.hidden=false;
+   if(explore)open.click();
+  }).catch(fallback).finally(()=>open.removeAttribute('aria-busy'));
+ }
+ controls.hidden=true;
+ open.disabled=false;
+ open.onclick=()=>loadModel(true);
+ if(!limited){
+  const warm=()=>requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+   if(pending)return;
+   const manual=await needsManualStart();
+   if(pending)return;
+   limited=manual;
+   if(limited)study.classList.add('lightweight');
+   else loadModel();
+  }));
+  if('IntersectionObserver' in window){
+   const io=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){io.disconnect();warm()}
+   });
+   io.observe(host);
+  }else warm();
+ }else study.classList.add('lightweight');
 }
 if(!motion.matches&&'IntersectionObserver' in window){
  const reveal=new IntersectionObserver(entries=>{

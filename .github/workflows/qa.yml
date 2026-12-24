@@ -12,3 +12,32 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+        env:
+          COMMIT_REF: ${{ github.sha }}
+      - name: Package verified static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuehaus-production
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps firefox webkit
+          npm run build
+          node server.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:3000/release.txt
+          python tests/browsers.py

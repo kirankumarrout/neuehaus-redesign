@@ -5,6 +5,8 @@ const dist=new URL('./dist/',import.meta.url);
 const read=name=>readFile(new URL(name,dist),'utf8');
 const version=(await read('release.txt')).trim();
 const titles=new Set();
+const sitemap=await read('sitemap.xml');
+const root=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
 assert.equal(Object.keys(pages).length,10);
 for(const route in pages){
  const html=await read('.'+route+'/index.html');
@@ -19,7 +21,22 @@ for(const route in pages){
  assert(html.includes('class="maquette"')&&html.includes('aria-label="Rotate bronze sculpture"'));
  assert(html.includes('class="signature"'));
  for(const id of ["open","navigation"])assert(ids.includes(id));
- JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+ const url=root+(route==='/'?'/':route+'/');
+ assert(html.includes('rel="canonical" href="'+url+'"')&&sitemap.includes('<loc>'+url+'</loc>'));
+ const [studio,page]=schema['@graph'];
+ assert.equal(page.url,url);
+ assert.equal(studio['@id'],page.publisher['@id']);
+ if(route.startsWith('/expertise/'))assert.equal(page.mainEntity['@type'],'Service');
+ if(route==='/contact')for(const q of schema['@graph'][2].mainEntity){
+  assert(html.includes(q.name)&&html.includes(q.acceptedAnswer.text));
+ }
+ for(const [,file,attrs] of html.matchAll(/<img src="(\/assets\/[^"]+)"([^>]*)>/g)){
+  if(attrs.includes('alt=""'))continue;
+  assert(/width="\d+" height="\d+"/.test(attrs)&&attrs.includes('alt="'));
+  assert(sitemap.includes('<image:loc>'+root+file+'</image:loc>'));
+  for(const [,asset] of attrs.matchAll(/(\/assets\/[\w./-]+) \d+w/g))await access(new URL('.'+asset,dist));
+ }
  for(const [,ref] of html.matchAll(/(?:src|href)="([/#][^"]*)"/g)){
   if(ref.startsWith('#'))assert(ids.includes(ref.slice(1)));
   else{

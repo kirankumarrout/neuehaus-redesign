@@ -25,7 +25,7 @@ const cover=`
    <div class="annotation"><span>01</span> Court Villa <span> / Concept</span></div>
   </div>
   <div class="bar">
-   <a class="scroll" href="#residence">${icon('down')} <span>Selected work</span></a>
+   <a class="scroll" aria-label="Skip to selected work" href="#residence">${icon('down')} <span>Selected work</span></a>
    <div class="controls" role="group" aria-label="Villa view">
     <button data-angle="orbit" aria-pressed="true">Orbit</button>
     <button data-angle="layers" aria-pressed="false">Layers</button>
