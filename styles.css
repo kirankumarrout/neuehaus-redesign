@@ -450,3 +450,116 @@ header nav a{transition:translate .25s,opacity .25s}
  .arrival h1{font-size:12vw}
 }
 @media(max-width:760px){.storyNav{top:64px}}
+
+/* Practice and disciplines */
+.principles,.milestone,.practiceProcess,.brief,.frameStudy{display:grid;grid-template-columns:1fr 1.16fr;align-items:center;gap:6vw;padding:6vw var(--edge)}
+.practice h1,.directory h1,.brief h1,.disciplineIntro h1{font-size:clamp(48px,8vw,175px);line-height:1.03;margin:.24em 0 .42em}
+.practice h2,.brief h2{font-size:clamp(36px,5vw,92px);margin:.3em 0}
+.practice em,.directory em,.brief em,.disciplineIntro em{color:#856745}
+.principles p,.frameStudy p{min-height:6.2em;max-width:40ch}
+.scenes figure{margin:0;animation:enter .55s var(--ease)}
+.scenes img{height:clamp(380px,44vw,780px)}
+.scenes figcaption{display:flex;gap:22px;padding-top:16px;font-size:14px}
+.scenes strong{color:#866a48;font-weight:500}
+.choices{display:flex;gap:clamp(18px,2.7vw,64px);border-bottom:1px solid #91846c60}
+.choices button{font:12px Plex;border-bottom:2px solid transparent}
+.choices [aria-pressed=true]{border-color:var(--gold)}
+.practiceProcess{background:#23251f;color:var(--paper);align-items:start}
+.practiceProcess em,.frameStudy em{color:var(--gold)}
+.sequence details{border-top:1px solid #ffffff42}
+.sequence summary,.map summary{display:flex;align-items:center;gap:22px;padding:18px 0;font:clamp(24px,2.5vw,50px) Bodoni;cursor:pointer;list-style:none}
+.sequence small{color:var(--gold)}
+.sequence summary:after,.map summary:after{content:'+';margin-left:auto;font:20px DM}
+details[open] summary:after{content:'−'}
+.sequence p{margin-top:0;color:#d2d0c6}
+.milestone{background:#e9e3d6;scroll-margin-top:85px}
+.milestone img{height:35vw}
+.team,.directory,.roomStudy,.gardenStudy{padding:6vw var(--edge)}
+.team a,.directory a{display:grid;align-items:center;gap:3vw;grid-template-columns:4% 32% 1fr 5%;border-top:1px solid var(--stroke);padding:2vw 0}
+.team strong{font:clamp(22px,2.6vw,55px) Bodoni}
+.directory a{grid-template-columns:24% 4% 1fr 5%}
+.directory a div,.gardenStudy figure{overflow:hidden}
+.directory img{height:12vw;transition:transform .7s var(--ease)}
+.directory h2{font-size:4.3vw}
+.directory a:hover img{transform:scale(1.1)}
+.directory a:hover h2,.team a:hover strong{color:#886741}
+.directory .glyph,.team .glyph{width:100%;max-width:45px;height:auto}
+.serviceEnd,.roomControls,.briefNav,#review>div{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.serviceEnd{padding:4vw var(--edge)}
+.frameStudy{grid-template-columns:1fr 1.2fr;gap:2vw 5vw;background:#112229;color:#f1eddf}
+.drawing{grid-area:1/2/3/3;color:#e9cca2;background:linear-gradient(90deg,#ffffff0a 1px,transparent 1px),linear-gradient(#ffffff0a 1px,transparent 1px);background-size:30px 30px;text-align:center;padding:18px 0}
+.drawing g{opacity:.1}
+.drawing .drawn{opacity:1}
+.drawn path{stroke-dasharray:1;animation:draw .95s ease-out both}
+.roomStudy{background:#e9ddcb}
+.roomStudy .disciplineIntro,.gardenStudy .disciplineIntro{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+.roomStudy h1,.gardenStudy h1{font-size:7vw}
+.disciplineIntro p{max-width:30ch}
+.roomControls label{display:flex;align-items:center;font:12px Plex}
+.roomControls input{accent-color:#785030;width:125px}
+.roomStudy .scenes,.gardenStudy .scenes{margin-top:22px}
+.roomStudy img{filter:brightness(var(--light,100%));height:min(55vw,76svh)}
+.gardenStudy{background:#25392f;color:#faf7ee}
+.gardenStudy :is(em,strong){color:#d1dba7}
+.gardenStudy img{animation:canopy 12s alternate infinite ease-in-out;transform-origin:left bottom}
+.gardenStudy figcaption{position:relative;background:#25392f}
+@keyframes canopy{to{transform:scale(1.05)}}
+.brief{align-items:start;background:#eee9df}
+.brief h1{font-size:7vw}
+.brief address{font-size:15px}
+.map summary{font:15px DM;border-top:1px solid var(--stroke)}
+.map iframe{width:100%;height:265px;border:0}
+#brief{scroll-margin-top:100px;padding:clamp(20px,3.5vw,74px);background:var(--paper);display:block;min-width:0}
+#brief progress{margin:18px 0 32px;width:100%;height:4px;display:block;accent-color:#856745}
+#brief fieldset{border:0;padding:0;min-width:0;margin:0}
+#brief legend{font:clamp(28px,3.2vw,64px)/1.14 Bodoni;letter-spacing:-.04em;padding:0;outline:none}
+#brief label{margin:22px 0}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}
+#brief .picks label{margin:0;position:relative;cursor:pointer}
+.picks input{position:absolute;opacity:0}
+.picks span{border:1px solid var(--stroke);font:14px DM;text-transform:none;letter-spacing:0;min-height:62px;display:grid;place-items:center;text-align:center;padding:8px}
+.picks input:checked+span{background:var(--graphite);color:white}
+.picks input:focus-visible+span{outline:2px solid #846749;outline-offset:2px}
+#advance{margin-left:auto}
+#brief .link:hover{background:#ddc6a5}
+#brief output{display:block;margin-top:16px;font-size:14px;color:#694820}
+#review pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px DM;background:#eee9df;padding:16px}
+#review h2{font-size:34px}
+#review>div{justify-content:start;font-size:14px;margin-top:20px}
+#review a,#copyBrief{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){
+ .principles,.milestone,.practiceProcess,.brief,.frameStudy,.team,.directory,.roomStudy,.gardenStudy{grid-template-columns:minmax(0,1fr);padding:38px var(--edge);gap:24px}
+ .principles p,.frameStudy p{min-height:0}
+ .scenes img,.milestone img{height:65vw}
+ .team a{grid-template-columns:8% 1fr 8%;padding:24px 0}
+ .team span{grid-column:2}
+ .team .glyph{grid-area:1/3}
+ .directory a{grid-template-columns:27% 1fr 8%;padding:22px 0}
+ .directory a small{display:none}
+ .directory h2{font-size:6.2vw}
+ .directory h1{font-size:10vw}
+ .directory img{height:24vw}
+ .serviceEnd{padding-block:28px}
+ .drawing{grid-area:auto}
+ .roomStudy .disciplineIntro,.gardenStudy .disciplineIntro{display:block}
+ .roomStudy h1,.gardenStudy h1,.brief h1{font-size:13vw}
+ .brief aside{display:contents}
+ .brief aside>small,.brief aside h1{order:-2;margin:0}
+ .brief aside br:not(address br){display:none}
+ #brief{order:-1}
+ .picks span{font-size:13px}
+ .brief address{margin:0}
+ .choices button{font-size:11px}
+}
+#brief .picks label{grid-column:auto}
+.facts{display:flex;gap:2vw;margin:24px 0}
+.facts b{display:block;font:36px Bodoni;animation:enter .7s var(--ease)}
+.layoutStudy{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:4vw;padding:5vw var(--edge)}
+.layoutStudy h2{font-size:clamp(44px,5vw,90px);margin:20px 0}
+.layoutStudy svg{width:100%}
+.moveSeat{transform:translateX(151px);transition:transform .7s var(--ease)}
+.corner .moveSeat{transform:translate(325px,-63px) rotate(90deg)}
+.branch{color:#a9bb8e;fill:currentColor;width:clamp(100px,12vw,210px);margin-bottom:18px}
+.branch g path{transform-origin:0 0;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(9deg)}}
+@media(max-width:760px){.layoutStudy{grid-template-columns:1fr;padding-block:42px}.facts{gap:16px}}

@@ -174,25 +174,72 @@ if(archive){
  });
  apply();
 }
-const form=$('form');
-if(form){
- const options=form.elements.service;
- if(query.get('project')==='affluence'){
-  form.querySelector('small').textContent='Project enquiry / The Affluence';
-  options.value='Architecture';
-  form.elements.brief.value='I’m interested in a residence inspired by The Affluence. ';
+for(const panel of all('[data-switch]')){
+ const buttons=[...panel.querySelectorAll('[data-choice]')];
+ const items=panel.querySelectorAll('figure,[aria-live] p');
+ const strokes=panel.querySelectorAll('.drawing g');
+ function display(i){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  items.forEach((el,j)=>el.hidden=j%buttons.length!==i);
+  strokes.forEach((g,j)=>g.classList.toggle('drawn',j<=i));
  }
- if([...options.options].some(o=>o.value===query.get('service')))options.value=query.get('service');
+ buttons.forEach((button,i)=>button.onclick=()=>display(i));
+ display(0);
+}
+const dimmer=$('.roomControls input');
+if(dimmer)dimmer.oninput=()=>$('.roomStudy').style.setProperty('--light',dimmer.value+'%');
+const form=$('#brief');
+if(form){
+ const fields=all('#brief fieldset'),data=form.elements,review=$('#review'),status=$('#brief output');
+ let page=0;
+ const map=$('.map iframe');
+ $('.map').ontoggle=()=>{if($('.map').open&&!map.src)map.src=map.dataset.src};
+ if(query.get('project')==='affluence'){
+  data.service.value='Architecture';
+  data.brief.value='I’m interested in a residence inspired by The Affluence. ';
+ }
+ if([...data.service.options].some(o=>o.value===query.get('service')))data.service.value=query.get('service');
+ function render(){
+  fields.forEach((field,i)=>field.hidden=i!==page);
+  $('#step').textContent='0'+(page+1)+' / 04 · Project enquiry';
+  $('#brief progress').value=page+1;
+  $('#back').hidden=!page;
+  $('#advance').firstChild.textContent=page===3?'Review brief ':'Continue ';
+  data.phone.required=data.consultation.value==='Phone call';
+  $('#phoneLabel span').textContent=data.phone.required?'Phone':'Phone (optional)';
+  status.textContent='';review.hidden=true;
+  const legend=fields[page].querySelector('legend');
+  legend.tabIndex=-1;legend.focus({preventScroll:true});
+  form.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ $('#back').onclick=()=>{if(page){page--;render()}};
+ form.oninput=e=>{
+  e.target.setCustomValidity('');review.hidden=true;status.textContent='';
+ };
  form.onsubmit=e=>{
   e.preventDefault();
-  const body=[...new FormData(form)].map(([k,v])=>k.toUpperCase()+'\n'+v).join('\n\n');
-  const copy=document.createElement('button');
-  copy.type='button';copy.textContent='Copy brief';
-  copy.onclick=async()=>{
-   try{await navigator.clipboard.writeText(body);copy.textContent='Copied'}
-   catch{const t=document.createElement('textarea');t.value=body;copy.replaceWith(t);t.select()}
+  const phone=data.phone;
+  phone.setCustomValidity(phone.value&&(!/^[+()0-9 .-]+$/.test(phone.value)||!/^\d{7,15}$/.test(phone.value.replace(/\D/g,'')))?'Enter a phone number with 7 to 15 digits.':'');
+  for(const input of fields[page].querySelectorAll('input,textarea,select')){
+   if(input.required&&input.value&&!input.value.trim())input.setCustomValidity('Please enter a value.');
+   if(!input.reportValidity()){status.textContent=input.validationMessage;return}
+  }
+  if(page<3){page++;render();return}
+  const body=[...new FormData(form)].filter(([,v])=>v.trim()).map(([k,v])=>k.toUpperCase()+'\n'+v.trim()).join('\n\n');
+  $('#review pre').textContent=body;
+  $('#mailDraft').href='mailto:info.neuehaus@gmail.com?subject='+encodeURIComponent('Neuehaus enquiry — '+data.service.value)+'&body='+encodeURIComponent(body);
+  $('#shareDraft').href='https://wa.me/?text='+encodeURIComponent(body);
+  $('#copyBrief').onclick=async()=>{
+   try{await navigator.clipboard.writeText(body);status.textContent='Brief copied.'}
+   catch{status.textContent='Select and copy the text below.';getSelection().selectAllChildren($('#review pre'))}
   };
-  $('output').replaceChildren('No email app? Send your brief to info.neuehaus@gmail.com. ',copy);
-  location.href='mailto:info.neuehaus@gmail.com?subject='+encodeURIComponent('Neuehaus enquiry — '+options.value)+'&body='+encodeURIComponent(body);
+  review.hidden=false;status.textContent='Draft ready. Nothing has been sent.';
+  review.scrollIntoView({block:'nearest'});
  };
 }
+const arrange=$('#rearrange');
+if(arrange)arrange.onclick=()=>{
+ const corner=$('.layoutStudy').classList.toggle('corner');
+ arrange.textContent=corner?'Try facing sofas':'Try corner seating';
+ $('.walk').setAttribute('d',corner?'M104 250V212Q104 195 128 195H258Q275 195 275 178V55':'M104 250V212Q104 195 128 195H325V60');
+};

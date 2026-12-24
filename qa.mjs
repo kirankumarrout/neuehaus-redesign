@@ -5,7 +5,7 @@ const dist=new URL('./dist/',import.meta.url);
 const read=name=>readFile(new URL(name,dist),'utf8');
 const version=(await read('release.txt')).trim();
 const titles=new Set();
-assert.equal(Object.keys(pages).length,6);
+assert.equal(Object.keys(pages).length,10);
 for(const route in pages){
  const html=await read('.'+route+'/index.html');
  assert(!html.includes('{{'));
@@ -40,6 +40,14 @@ for(const route in pages){
   assert(html.includes("Court Villa"));
   for(const angle of ['orbit','plan','layers','frame','drawing','cut','inside'])assert(html.includes('data-angle="'+angle+'"'));
  }
+ if(route==='/contact'){
+  assert.equal(html.match(/<fieldset/g).length,4);
+  for(const field of ['service','timeline','budget','consultation','brief','name','email'])assert(html.includes('name="'+field+'"'));
+  for(const id of ['mailDraft','shareDraft','copyBrief'])assert(ids.includes(id));
+ }
+ if(route==='/expertise')for(const name of ['architecture','interiors','engineering','landscape'])assert(html.includes('href="/expertise/'+name+'/"'));
+ if(route==='/expertise/architecture')assert(ids.includes('model')&&html.includes('data-angle="drawing"'));
+ if(route==='/expertise/interiors')assert(ids.includes('rearrange'));
  if(route==='/work'){
   assert.equal(new Set([...html.matchAll(/data-photo="(\d+)"/g)].map(m=>m[1])).size,10);
   for(const mode of ['Editorial','Cinematic','Spatial','Index'])assert(html.includes('<button data-mode="'+mode+'"'));
@@ -53,8 +61,8 @@ for(const route in pages){
 for(const [,font] of (await read('styles.css')).matchAll(/url\(\/(assets\/fonts\/[^)]+)\)/g))await access(new URL(font,dist));
 for(const asset of ['building.js','assets/three.module.min.js','assets/three.core.min.js'])await access(new URL(asset,dist));
 assert(!(await readdir(new URL('assets/',dist))).some(n=>n.endsWith('.mp4')));
-assert.equal((await read('sitemap.xml')).match(/<loc>/g).length,6);
-console.log('Six pages, internal links, local assets, model controls, portfolio, schema and sitemap passed.');
+assert.equal((await read('sitemap.xml')).match(/<loc>/g).length,10);
+console.log('Ten pages, internal links, local assets, model controls, portfolio, schema and sitemap passed.');
 // Raw file sizes, before any CDN compression. Keep these budgets explicit.
 const budgets={shell:96,fonts:140,renderer:800,poster:110};
 const bytes=async name=>(await readFile(new URL(name,dist))).byteLength;

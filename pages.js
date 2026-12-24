@@ -1,4 +1,5 @@
-import {icon,link,heading,instrument} from './system.js';
+import {practicePages,contact} from './practice.js';
+import {icon,link,instrument} from './system.js';
 import {NH} from './data.js';
 const number=n=>String(n).padStart(2,'0');
 const image=(i,priority=false)=>`<img src="/assets/${NH.gallery[i].file}.webp" alt="${NH.gallery[i].caption}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`;
@@ -56,7 +57,6 @@ const cover=`
  </div>
 </dialog>
 `;
-const address=`<address>B.C Complex, Cuttack Road, 2nd Lane<br>Bhubaneswar, Odisha 751006, India</address>`;
 export const pages={
  '/':cover+`
  <section class="chapter" id="residence">
@@ -101,24 +101,6 @@ export const pages={
   <div class="samples">${[[0,'Stone','Vertical joints draw the eye up the entrance.'],[8,'Timber','Dark panelling gives the pale floor a warm edge.'],[2,'Glass','Tall panes open the terrace to the lawn.']].map(([i,title,copy])=>`<figure><div>${image(i)}</div><figcaption><h4>${title}</h4>${copy}</figcaption></figure>`).join('')}</div>
   ${link('/contact/?project=affluence','Discuss a similar residence')}
  </section>`,
- '/studio':heading('Bhubaneswar, India','The <em>studio.</em>','We design buildings, rooms and landscapes around the lives they hold.')+`
- <section class="split stone"><div class="pan">${image(9,true)}</div><div><small>Neuehaus</small><h2>One <em>table.</em></h2><p>A window brings several decisions together. The structure sets its span. A chair sets the height of the sill. A tree outside determines the view.</p><p>Our architects, interior designers, engineers and landscape designers make these decisions together.</p>${link('/expertise/','Our disciplines')}</div></section>
- <section class="chapter"><div class="essay grid"><small>Studio visits</small><div><h3>Meet us in <em>Bhubaneswar.</em></h3>${address}${link('/contact/','Arrange a visit')}</div></div></section>`,
- '/expertise':heading('Our services','Four <em>disciplines.</em>')+NH.services.map((s,i)=>`
- <section class="split discipline"><div class="pan">${image([0,8,4,5][i],!i)}</div><div><small>${s.number} / 04</small><h2>${s.title}</h2><p>${s.text}</p>${link('/contact/?service='+s.title,'Discuss '+s.title.toLowerCase())}</div></section>`).join(''),
- '/contact':heading('Enquiries and studio visits','Get in <em>touch.</em>')+`
- <section class="chapter contact grid">
- <div><small>Studio</small>${address}${link('https://www.google.com/maps/search/?api=1&amp;query=B.C+Complex+Cuttack+Road+Bhubaneswar+Odisha+751006','Directions')}
- <p><a href="mailto:info.neuehaus@gmail.com">info.neuehaus@gmail.com</a><br><a href="tel:+919078072597">+91 90780 72597</a></p></div>
- <form><small>Project enquiry</small>
- <label>Name<input name="name" required autocomplete="name" maxlength="100"></label>
- <label>Email<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
- <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
- <label>Discipline<select name="service"><option>Multiple disciplines</option>${NH.services.map(s=>`<option>${s.title}</option>`).join('')}</select></label>
- <label>Site location<input name="location" maxlength="120"></label>
- <label>Stage and timeline<input name="timeline" maxlength="150"></label>
- <label>Project brief<textarea name="brief" rows="4" required maxlength="2400"></textarea></label>
- <button class="link">Prepare email <span>${icon('arrow')}</span></button>
- <p>Opens a draft in your email app. You choose when to send it.</p><output></output>
- </form></section>`
+ ...practicePages(cover),
+ '/contact':contact
 };

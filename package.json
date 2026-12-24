@@ -7,7 +7,7 @@
   "scripts": {
     "start": "npm run build && node server.mjs",
     "build": "node build.mjs",
-    "check": "node --check system.js && node --check pages.js && node --check app.js && node --check building.js && node --check data.js && node --check server.mjs && node --check build.mjs",
+    "check": "node --check system.js && node --check practice.js && node --check pages.js && node --check app.js && node --check building.js && node --check data.js && node --check server.mjs && node --check build.mjs",
     "test": "npm run check && npm run build && node qa.mjs"
   },
   "engines": {

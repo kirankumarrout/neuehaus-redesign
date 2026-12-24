@@ -26,3 +26,9 @@ The pool uses a cached mirrored camera for exterior and exploded views. Water an
 The Work gallery supports Editorial, Cinematic, Spatial and Index layouts. The current layout and category are reflected in the URL. Open a photograph to save or remove it. Bookmarks use the asset path in browser storage and fall back to memory if storage is unavailable. Swipe or use arrow keys in the two slide layouts and the full-screen viewer.
 
 The Affluence chapter links lead to the exterior, interiors and material details. Its enquiry link pre-fills an editable brief on the contact page. The overhead view is a project image, not a measured floor plan.
+
+## Release 4 · Studio, services and enquiries
+
+The studio and discipline templates live in practice.js. The engineering frame and interior furniture study illustrate design decisions. They are schematic. The four service pages link to an editable enquiry with the selected discipline.
+
+The contact form prepares a draft entirely in the browser. The visitor chooses a recipient in WhatsApp or opens an email to the studio. There is no server-side submission. The Google Maps address search loads when the map is expanded.

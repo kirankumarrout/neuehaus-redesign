@@ -16,7 +16,7 @@ export const link=(url,title)=>`<a class="link" href="${url}">${title}<span>${ic
 export const heading=(tag,title,copy='')=>`<section class="pageTitle grid"><small>${tag}</small><h1>${title}</h1>${copy?`<p>${copy}</p>`:''}</section>`;
 export function navigation(route){
  return Object.entries({'/work':'Work','/studio':'Studio','/expertise':'Expertise'}).map(([slug,text])=>
-  `<a href="${slug}/"${route===slug?' aria-current="page"':''}>${text}</a>`).join('');
+  `<a href="${slug}/"${route===slug||route.startsWith(slug+'/')?' aria-current="page"':''}>${text}</a>`).join('');
 }
 export function instrument(){
  const ticks=Array.from({length:72},(_,i)=>`<path transform="rotate(${i*5})" d="M0 -295v${i%9===0?12:4}"/>`).join('');
