@@ -23,7 +23,7 @@ Object.assign(metadata,serviceMeta);
 const origin=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
-const revision=process.env.COMMIT_REF?.match(/^[0-9a-f]{40}$/i)?.[0]||'atelier';
+const revision=(process.env.COMMIT_REF||process.env.VERCEL_GIT_COMMIT_SHA)?.match(/^[0-9a-f]{40}$/i)?.[0]||'atelier';
 await writeFile(new URL('assets/favicon.svg',dist),mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" color="#BDA27B" '));
 const sizes=new Map();
 for(const file of await readdir(new URL('assets/',dist))){
