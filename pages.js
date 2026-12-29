@@ -1,6 +1,6 @@
 import {practicePages,contact} from './practice.js';
 import {icon,link,instrument} from './system.js';
-import {NH} from './data.js';
+import {NH,projects,architecturePath,coverFile} from './data.js';
 const number=n=>String(n).padStart(2,'0');
 const image=(i,priority=false)=>`<img src="/assets/${NH.gallery[i].file}.webp" alt="${NH.gallery[i].caption}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`;
 const photos=(ids,priority=false)=>`<div class="collection">${ids.map((id,j)=>`
@@ -122,10 +122,10 @@ export const pages={
 </section>
 <section id="architecture" class="block">
  <h2>Architecture</h2>
- <div class="tiles">
-  <a class="tile span" href="/project/affluence/" data-page="affluence"><img src="/assets/5-1.webp" alt="The front elevation of The Affluence"><h3>The Affluence</h3></a>
-  <div class="aside"><p>A tall stone entrance faces the street. Walk around the side of the house and the scale changes. A low terrace opens onto a long, private lawn.</p><strong>Odisha, India · 2020</strong></div>
- </div>
+ <a class="architectureCover" href="${architecturePath}" aria-label="View all architecture projects">
+  <div class="coverImage"><img src="/assets/${coverFile(projects[0])}.webp" alt="${projects[0].name} at dusk"></div>
+  <div class="coverCaption"><h3>${projects[0].name}</h3><span>View all projects <svg aria-hidden="true"><use href="#rightIcon"/></svg></span></div>
+ </a>
 </section>
 <section id="services" class="block">
  <h2>Services</h2>
@@ -158,7 +158,7 @@ export const pages={
   <div class="contactIcons"><a class="icon" href="mailto:info.neuehaus@gmail.com" aria-label="Email Neuehaus"><svg aria-hidden="true"><use href="#emailIcon"/></svg></a><a class="icon" href="tel:+919078072597" aria-label="Call studio"><svg aria-hidden="true"><use href="#phoneIcon"/></svg></a><a class="icon" href="/contact/" data-page="bhubaneswar" aria-label="Studio address"><svg aria-hidden="true"><use href="#pinIcon"/></svg></a></div>
   <button id="backTop" class="inline">Back to top <svg aria-hidden="true"><use href="#downIcon"/></svg></button>
  </div>
- <div class="footLinks"><nav aria-label="Footer"><a href="#studio">Studio</a><a href="/work/" data-page="projects">Our work</a><a href="#architecture">Architecture</a><a href="#services">Services</a><a href="#journal">Design notes</a><a href="#contact">Contact</a></nav><span>© ${new Date().getFullYear()} Neuehaus</span></div>
+ <div class="footLinks"><nav aria-label="Footer"><a href="#studio">Studio</a><a href="/work/" data-page="projects">Our work</a><a href="${architecturePath}">Architecture</a><a href="#services">Services</a><a href="#journal">Design notes</a><a href="#contact">Contact</a></nav><span>© ${new Date().getFullYear()} Neuehaus</span></div>
 </footer>
 <dialog id="navigation" aria-label="Main navigation">
  <div class="dialogPic"><img alt=""><a class="brand" href="#home"><svg aria-hidden="true"><use href="#brandIcon"/></svg>Neuehaus</a></div>

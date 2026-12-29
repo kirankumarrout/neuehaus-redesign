@@ -41,6 +41,39 @@ with sync_playwright() as pw:
   p.goto('http://127.0.0.1:3000/work/')
   p.click('[data-filter=Interiors]')
   assert p.locator('.print:visible').count()==3
+  base='http://127.0.0.1:3000/'
+  p.goto(base+'#architecture')
+  p.locator('.architectureCover').click()
+  page=base+'expertise/architecture/'
+  p.wait_for_url(page)
+  assert p.locator('h1').inner_text()=='Projects'
+  assert p.locator('.projectCover').count()==5
+  assert p.locator('.projectImage').evaluate_all('items=>items.every(el=>Math.abs(el.clientHeight-el.clientWidth)<=1)')
+  for slug,count in [('luxe-den',2),('jagamara',2),('ambika-palace',9),('bdres',2),('patrapada',3)]:
+   p.locator(f'[data-project="{slug}"]').click()
+   p.wait_for_url(page+'?project='+slug)
+   assert p.locator('.projectStrip button').count()==count
+   assert p.locator('#viewer').evaluate('el=>el.scrollWidth<=el.clientWidth')
+   for i in range(1,count+1):
+    photo=p.locator('#viewer .viewport img')
+    assert photo.get_attribute('src').endswith(f'/{slug}-{i}.webp')
+    photo.evaluate('el=>el.decode()')
+    p.keyboard.press('ArrowRight')
+   assert photo.get_attribute('src').endswith(f'/{slug}-1.webp')
+   p.keyboard.press('Escape')
+   p.wait_for_url(page)
+  p.set_viewport_size({'width':1440,'height':900})
+  p.get_by_role('button',name='List view').click()
+  assert p.locator('.projectGrid').get_attribute('data-layout')=='list'
+  p.get_by_role('button',name='Grid view').click()
+  p.locator('[data-project="ambika-palace"]').click()
+  p.get_by_role('button',name='View image 9').click()
+  assert photo.get_attribute('src').endswith('/ambika-palace-9.webp')
+  p.go_back()
+  p.locator('#viewer').wait_for(state='hidden')
+  p.goto(page+'?project=jagamara')
+  p.locator('#viewer').wait_for(state='visible')
+  assert p.locator('#projectTitle').inner_text()=='Jagamara'
   assert not errors,errors
   print(engine.name,'passed')
   b.close()

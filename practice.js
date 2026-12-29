@@ -1,5 +1,6 @@
+import {projectGrid} from './architecture.js';
 import {questions} from './discovery.js';
-import {NH} from './data.js';
+import {NH,projects,coverFile} from './data.js';
 import {icon,link} from './system.js';
 const services=NH.services;
 const path=s=>'/expertise/'+s.slug;
@@ -25,7 +26,7 @@ const studio=`<section class="practice">
  <div class="team"><small>Our design team</small><h2>Four disciplines,<br>one <em>studio.</em></h2>${services.map((s,i)=>`<a href="${path(s)}/"><small>${s.number}</small><strong>${title[i]}</strong><span>${s.text}</span>${icon('arrow')}</a>`).join('')}</div>
 </section>`;
 const directory=`<section class="directory"><small>Our expertise &nbsp; / &nbsp; 01–04</small><h1>Design <em>disciplines.</em></h1>
- ${services.map((s,i)=>`<a href="${path(s)}/"><div>${img([0,7,4,3][i])}</div><small>${s.number}</small><h2>${title[i]}</h2>${icon('arrow')}</a>`).join('')}</section>`;
+ ${services.map((s,i)=>`<a href="${path(s)}/"><div>${i===0?`<img src="/assets/${coverFile(projects[0])}.webp" alt="The Luxe Den at dusk">`:img([0,7,4,3][i])}</div><small>${s.number}</small><h2>${title[i]}</h2>${icon('arrow')}</a>`).join('')}</section>`;
 const layout=`<section class="layoutStudy" id="furniture"><div><small>${NH.furniture.title}</small><h2>Where we <em>sit.</em></h2>
  <p>Try two arrangements around the same low table. Watch how the route through the room changes.</p>
  <button type="button" id="rearrange" class="link">Try corner seating</button><div>${discuss(NH.furniture)}</div></div>
@@ -56,9 +57,9 @@ const landscape=`<section class="gardenStudy" data-switch>${branch}${intro(3,'A 
  ${scenes([[3,'Approach','A line of paving cuts through the grass, drawing the eye towards the house.'],[2,'Terrace','The roof shades the threshold where glass meets the garden.'],[4,'Site','Seen from above, the lawn runs alongside the building, linking the front and back.']])}
  </section>${end(3)}`;
 export function practicePages(cover){
- const architecture=cover.replace('Architecture &amp; interiors','01 / Architecture').replace('Neue<em>haus.</em>','Form <em>&amp;</em><br>space.').replace('An architecture and interior design studio in Bhubaneswar, India.','Explore Court Villa from the first drawing to the finished form.').replace('href="/work/"','href="#residence"').replace('Explore our work','View residence').replace('data-angle="plan"','data-angle="drawing"').replace('>Plan<','>Drawing<');
+ const architecture=cover.replace('<h1>', '<h2>').replace('</h1>', '</h2>').replace('Architecture &amp; interiors','01 / Architecture').replace('Neue<em>haus.</em>','Form <em>&amp;</em><br>space.').replace('An architecture and interior design studio in Bhubaneswar, India.','Explore Court Villa from the first drawing to the finished form.').replace('href="/work/"','href="#residence"').replace('Explore our work','View residence').replace('data-angle="plan"','data-angle="drawing"').replace('>Plan<','>Drawing<');
  return {'/studio':studio,'/expertise':directory,
-  '/expertise/architecture':architecture+`<div class="milestone" id="residence">${img(6)}<div><small>Private residence / Odisha</small><h2>The <em>Affluence.</em></h2>${link('/project/affluence/','Visit the residence')}</div></div>`+end(0),
+  '/expertise/architecture':projectGrid+architecture+`<div class="milestone" id="residence">${img(6)}<div><small>Private residence / Odisha</small><h2>The <em>Affluence.</em></h2>${link('/project/affluence/','Visit the residence')}</div></div>`+end(0),
   '/expertise/interiors':room,'/expertise/engineering':engineering,'/expertise/landscape':landscape};
 }
 const choices=(name,items)=>items.map((item,i)=>`<label><input type="radio" name="${name}" value="${item}" ${!i?'checked':''}><span>${item}</span></label>`).join('');

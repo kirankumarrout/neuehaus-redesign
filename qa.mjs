@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,access,readdir} from 'node:fs/promises';
 import {pages} from './pages.js';
+import {projects,architecturePath,projectURL,coverFile} from './data.js';
 const dist=new URL('./dist/',import.meta.url);
 const read=name=>readFile(new URL(name,dist),'utf8');
 const version=(await read('release.txt')).trim();
@@ -13,7 +14,7 @@ for(const route in pages){
  assert(!html.includes('{{'));
  const title=html.match(/<title>(.*?)<\/title>/)?.[1];
  assert(title&&!titles.has(title));titles.add(title);
- assert.equal((html.match(/<h1>/g)||[]).length,1);
+ assert.equal((html.match(/<h1\b[^>]*>/g)||[]).length,1);
  assert(html.includes('rel="canonical"'));
  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
@@ -63,6 +64,9 @@ for(const route in pages){
   assert.equal(html.match(/data-film="/g).length,3);
   assert(html.includes('poster="/assets/post.webp"'));
   assert(html.includes('data-page="projects"')&&html.includes('data-page="enquiry"'));
+  const feature=html.split('<section id="architecture"')[1].split('</section>')[0];
+  assert(feature.includes('href="'+architecturePath+'"'));
+  assert(feature.includes('/assets/'+coverFile(projects[0])+'.webp'));
   const homeJS=await read('studio.js');
   for(const name of ['affluence','garden','room']){
    const file='assets/films/'+name+'.mp4';
@@ -91,7 +95,22 @@ for(const route in pages){
   for(const id of ['mailDraft','shareDraft','copyBrief'])assert(ids.includes(id));
  }
  if(route==='/expertise')for(const name of ['architecture','interiors','engineering','landscape'])assert(html.includes('href="/expertise/'+name+'/"'));
- if(route==='/expertise/architecture')assert(ids.includes('model')&&html.includes('data-angle="drawing"'));
+ if(route==='/expertise/architecture'){
+  assert(ids.includes('model')&&html.includes('data-angle="drawing"'));
+  assert(html.includes('<h1 id="projectsTitle">Projects</h1>'));
+  assert.equal(html.match(/class="projectCover"/g)?.length,projects.length);
+  assert.equal(new Set(projects.map(p=>p.slug)).size,5);
+  assert.equal(projects.reduce((count,p)=>count+p.views.length,0),18);
+  for(const project of projects){
+   const entry=html.split('href="'+projectURL(project)+'"')[1].split('</article>')[0];
+   const [card,album]=entry.split('<template>');
+   assert(card.includes('<h2>'+project.name+'</h2>'));
+   assert.equal(card.match(/<img /g)?.length,1);
+   assert(card.includes('/assets/'+coverFile(project)+'.webp'));
+   assert.equal(album.match(/<img /g)?.length,project.views.length);
+   project.views.forEach((alt,i)=>assert(album.includes('src="/assets/'+project.slug+'-'+(i+1)+'.webp"')&&album.includes('alt="'+alt+'"')));
+  }
+ }
  if(route==='/expertise/interiors')assert(ids.includes('rearrange'));
  if(route==='/work'){
   assert.equal(new Set([...html.matchAll(/data-photo="(\d+)"/g)].map(m=>m[1])).size,10);

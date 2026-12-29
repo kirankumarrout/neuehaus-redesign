@@ -20,3 +20,38 @@ export const NH = {
  ],
  furniture:{slug:'furniture',title:'Furniture and Product Design',text:'We design furniture and everyday objects for the rooms they belong in. We test the height of a table against the seat beside it and the depth of a shelf against what it needs to hold.',image:'int-1b'}
 };
+
+// The first view in each set is the square cover. Full views retain their original framing.
+export const architecturePath='/expertise/architecture/';
+export const projects=[
+ {slug:'luxe-den',name:'The Luxe Den',views:[
+  'Front elevation at dusk, with light reflecting on the street',
+  'Corner view of the illuminated stone façade'
+ ]},
+ {slug:'jagamara',name:'Jagamara',views:[
+  'Balconies and an arched window in daylight',
+  'Balconies and entrance illuminated at night'
+ ]},
+ {slug:'ambika-palace',name:'Ambika Palace, Jajpur',views:[
+  'Covered arrival court beside the columned entrance',
+  'Front elevation across the lawn',
+  'Close view of the portico and its columns',
+  'Corner view of the entrance and side wing',
+  'Side elevation across the lawn',
+  'Two rows of arched windows along the side wing',
+  'Temple and approach path seen across the lawn',
+  'Overhead view of the temple roof and paved path',
+  'Temple entrance from the centre of the approach'
+ ]},
+ {slug:'bdres',name:'BDRES',views:[
+  'Street elevation with recessed balconies and a patterned screen',
+  'Corner elevation with a timber gate and roof terrace'
+ ]},
+ {slug:'patrapada',name:'Patrapada',views:[
+  'Commercial building with a glazed corner and recessed entrance',
+  'Approach along the glazed frontage',
+  'Wide view of the building and forecourt'
+ ]}
+];
+export const projectURL=p=>architecturePath+'?project='+p.slug;
+export const coverFile=p=>p.slug+'-1';

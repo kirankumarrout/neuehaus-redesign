@@ -20,6 +20,7 @@ const studioTemplate=template.split('<body')[0]
  + '<body class="returning">{{content}}</body></html>';
 const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar","Neuehaus is a Bhubaneswar studio working across architecture, interiors, engineering and structures, urban and landscapes, and furniture and product design."],"/work":["Architectural Portfolio | Neuehaus","Explore original architectural and interior photographs from Neuehaus, including The Affluence residential project."],"/project/affluence":["The Affluence | Residential Architecture in Odisha | Neuehaus","Explore The Affluence, a two-storey residence in Odisha completed in 2020, through exterior and interior photography."],"/studio":["Architecture Studio in Bhubaneswar | Neuehaus","Meet the Neuehaus design practice and explore its integrated approach to architecture, interiors, engineering and landscape."],"/expertise":["Design Services | Neuehaus","Explore Interiors, Engineering and Structures, Furniture and Product Design, and Urban and Landscapes at Neuehaus in Bhubaneswar."],"/contact":["Contact Neuehaus | Architecture Studio in Bhubaneswar","Contact Neuehaus at B.C Complex, Cuttack Road, Bhubaneswar, Odisha, to discuss your architectural project."]};
 Object.assign(metadata,serviceMeta);
+metadata['/expertise/architecture']=['Architecture Projects | Neuehaus','Explore The Luxe Den, Jagamara, Ambika Palace in Jajpur, BDRES and Patrapada in five architectural galleries by Neuehaus.'];
 const origin=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
@@ -38,7 +39,7 @@ for(const [route,content] of Object.entries(pages)){
  const nav=navigation(route);
  const [title,description]=metadata[route];
  const {schema,social,caption}=discovery(route,origin,url,title,description);
- const values={schema,social:esc(social),caption:esc(caption),mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'||route==='/expertise/architecture'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content:responsive(content,sizes),revision,year:new Date().getFullYear()};
+ const values={schema,social:esc(social),caption:esc(caption),mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/expertise/architecture'?'inside architecture':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content:responsive(content,sizes),revision,year:new Date().getFullYear()};
  const html=(route==='/'?studioTemplate:template).replace(/{{(\w+)}}/g,(_,key)=>values[key]);
  const dir=new URL('.'+path,dist);
  await mkdir(dir,{recursive:true});

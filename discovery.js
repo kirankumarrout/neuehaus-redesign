@@ -1,4 +1,4 @@
-import {NH} from './data.js';
+import {NH,projects,coverFile} from './data.js';
 
 export const questions=[
  ['Where is the Neuehaus studio?','The studio is at B.C Complex, Cuttack Road, 2nd Lane, Bhubaneswar, Odisha 751006, India. Contact the team before visiting.'],
@@ -6,11 +6,11 @@ export const questions=[
  ['What should I include in my project brief?','Describe the space, the site location and your preferred start date. You can leave the budget open for discussion.'],
  ['How do I arrange a consultation?','Choose a phone call, studio visit or video consultation in the enquiry form. Review the draft, then send it to info.neuehaus@gmail.com. The studio will need to confirm a time.']
 ];
-const labels={'/':'Home','/work':'Work','/project/affluence':'The Affluence','/studio':'Studio','/expertise':'Expertise','/contact':'Contact'};
-const covers={'/':'af1','/work':'5-1','/studio':'7-2','/expertise':'5-1','/expertise/architecture':'af1','/expertise/interiors':'int-1a','/expertise/engineering':'6-1','/expertise/landscape':'13','/contact':'7-2'};
+const labels={'/':'Home','/work':'Work','/project/affluence':'The Affluence','/studio':'Studio','/expertise':'Expertise','/expertise/architecture':'Architecture','/contact':'Contact'};
+const covers={'/':'af1','/work':'5-1','/studio':'7-2','/expertise':'5-1','/expertise/interiors':'int-1a','/expertise/engineering':'6-1','/expertise/landscape':'13','/contact':'7-2'};
 export function discovery(route,origin,url,title,description){
  const name=labels[route]||title.split(' in Bhubaneswar')[0];
- const image=NH.gallery.find(item=>item.file===(covers[route]||'af1'));
+ const image=route==='/expertise/architecture'?{file:coverFile(projects[0]),caption:projects[0].name+' at dusk'}:NH.gallery.find(item=>item.file===(covers[route]||'af1'));
  const social=origin+'/assets/'+image.file+'.webp';
  const office={'@id':origin+'/#studio'};
  const studio={...office,'@type':'ProfessionalService',name:'Neuehaus',url:origin+'/',image:origin+'/assets/af1.webp',
@@ -43,9 +43,10 @@ export function responsive(content,sizes){
  let first=true;
  return content.replace(/<img src="\/assets\/([\w-]+\.webp)"([^>]*)>/g,(_,file,attrs)=>{
   const [w,h]=sizes.get(file);
-  const eager=first||attrs.includes('fetchpriority');
+  const thumb=attrs.includes('data-size="thumb"');
+  const eager=!thumb&&(first||attrs.includes('fetchpriority'));
   first=false;
-  const size=file==='court.webp'?'(max-width: 760px) 100vw, 64vw':'(max-width: 760px) 100vw, 90vw';
+  const size=thumb?'80px':attrs.includes('data-size="cover"')?'(max-width:760px) 46vw, 30vw':file==='court.webp'?'(max-width: 760px) 100vw, 64vw':'(max-width: 760px) 100vw, 90vw';
   return `<img src="/assets/${file}" width="${w}" height="${h}" decoding="async" srcset="/assets/small/${file} 640w, /assets/${file} ${w}w" sizes="${size}"${attrs.replace(/ (loading|fetchpriority)="[^"]*"/g,'')} ${eager?'fetchpriority="high"':'loading="lazy"'}>`;
  });
 }

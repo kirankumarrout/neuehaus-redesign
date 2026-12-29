@@ -62,7 +62,7 @@ nav a:is(:hover,[aria-current]),.reach:hover,.link:hover{opacity:.65}
 .lead a{pointer-events:auto}
 .lead small,.hint,.annotation span{color:var(--gold)}
 .lead small:before{content:'';display:inline-block;width:36px;height:1px;background:currentColor;margin:0 14px .32em 0}
-.lead h1{font-size:min(8.6vw,14svh);line-height:1.04;margin:.21em 0 .25em -.04em;letter-spacing:-.055em}
+.lead :is(h1,h2){font-size:min(8.6vw,14svh);line-height:1.04;margin:.21em 0 .25em -.04em;letter-spacing:-.055em}
 .lead em{color:var(--gold)}
 .lead p{color:#d8d6cd;max-width:29ch;font-size:clamp(15px,1.16vw,24px);font-weight:300}
 .object{position:absolute;inset:10% 0 11% 36%;animation:arrive 1.35s var(--ease) both}
@@ -179,7 +179,7 @@ body:has(dialog[open]){overflow:hidden}
  .lead{width:100%;text-align:center;align-self:start}
  .lead small{font-size:9px}
  .lead small:before,.scroll span{display:none}
- .lead h1{font-size:min(15vw,9svh);margin:.15em 0;line-height:1.06}
+ .lead :is(h1,h2){font-size:min(15vw,9svh);margin:.15em 0;line-height:1.06}
  .lead p{font-size:14px;margin:14px auto 2px}
  .lead .link{font-size:12px;gap:16px}
  .object{position:relative;inset:auto;height:100%;min-height:0}
@@ -282,9 +282,9 @@ header nav a{transition:translate .25s,opacity .25s}
 }
 
 /* Court Villa screening and full-window study */
-.lead h1{font-size:min(7.65vw,14svh);line-height:1.16;margin-block:.16em .22em}
-.lead h1 em{font-size:1em}
-.lead h1{animation:unfold 1.2s .84s var(--ease) both}
+.lead :is(h1,h2){font-size:min(7.65vw,14svh);line-height:1.16;margin-block:.16em .22em}
+.lead :is(h1,h2) em{font-size:1em}
+.lead :is(h1,h2){animation:unfold 1.2s .84s var(--ease) both}
 @keyframes unfold{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .replay{position:absolute;right:var(--edge);top:max(12%,88px);z-index:2;font:11px Plex;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .expandVilla{display:flex;align-items:center;gap:12px;font:12px Plex;text-transform:uppercase;color:var(--gold)}
@@ -309,7 +309,7 @@ header nav a{transition:translate .25s,opacity .25s}
 .pin[hidden]{display:none}
 .pin:hover,.pin:focus-visible{color:var(--gold);scale:1.1}
 @media(max-width:760px){
- .lead h1{font-size:min(16vw,9svh)}
+ .lead :is(h1,h2){font-size:min(16vw,9svh)}
  .replay{top:auto;bottom:68px;right:var(--edge);font-size:9px}
  .annotation{bottom:17px;text-align:left;width:auto}
  .annotation span:first-child{margin-right:4px}
@@ -659,7 +659,7 @@ footer{background:radial-gradient(ellipse at 76% 34%,#302b22,#111210 47%,#101110
 @media(max-height:520px) and (orientation:landscape){
  .stage{min-height:390px;padding-top:48px;display:flex}
  .stage .lead{width:39%;text-align:left;align-self:center;margin-bottom:44px}
- .stage .lead h1{font-size:7vw}
+ .stage .lead :is(h1,h2){font-size:7vw}
  .stage .lead p,.stage .annotation,.stage .replay{display:none}
  .stage .object{position:absolute;inset:15% 0 16% 40%;height:auto}
  .stage #model{inset:0}
@@ -671,4 +671,63 @@ footer{background:radial-gradient(ellipse at 76% 34%,#302b22,#111210 47%,#101110
 @media(prefers-reduced-motion:reduce){
  .gardenStudy img,.branch path{animation:none}
  .home .draft{display:none}
+}
+
+/* Architecture index */
+.architecture{background:#fff;color:#1b1b1b;--edge:4.1vw}
+.architecture header:not(.floating):before{content:"";position:absolute;inset:0 calc(-1 * var(--edge));z-index:-1;background:white}
+.architecture header .wordmark{text-transform:none;letter-spacing:-.035em;font:665 clamp(1.35rem,1.76vw,2.2rem)/1 DM,sans-serif;gap:.42em}
+.architecture header .wordmark svg{color:inherit;width:1.23em}
+.architectureIndex{width:min(91.8%,1840px);margin:clamp(18px,2.5vw,56px) auto clamp(55px,7vw,140px)}
+.indexBack,.indexIntro,.indexModes,.projectCover,.projectName{display:flex;align-items:center}
+.indexBack{min-height:44px;width:max-content;gap:10px;font-size:15px;color:#595959}
+.indexBack:hover{color:#111}
+.indexIntro{justify-content:space-between;margin:clamp(6px,1vw,22px) 0 clamp(24px,2.6vw,50px);align-items:end}
+.indexIntro h1{font:425 clamp(46px,5.4vw,108px)/1 DM,sans-serif;letter-spacing:-.047em}
+.indexModes button{display:grid;place-items:center;width:44px;color:#848484}
+.indexModes button[aria-pressed=true]{color:#121212}
+.indexModes button:hover{background:#eee}
+.indexModes svg{width:19px;fill:currentColor}
+.indexModes{margin-right:-6px}
+.projectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(30px,3.5vw,68px) min(1.74vw,36px)}
+.projectCover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 12px;align-items:baseline}
+.projectImage{width:100%;aspect-ratio:1;grid-column:1/-1;overflow:hidden;background:#eee}
+.projectImage img{height:100%;transition:transform .85s var(--ease)}
+.projectName{align-items:start;flex-direction:column;gap:4px}
+.projectName h2{font:470 clamp(19px,1.53vw,32px)/1.22 DM,sans-serif;letter-spacing:-.026em}
+.projectName span{font-size:clamp(14px,1.03vw,19px);color:#666}
+.projectCover>.glyph{align-self:start;width:22px;height:22px;margin-top:2px;transition:translate .35s var(--ease)}
+.projectGrid[data-layout=list]{display:block}
+.projectGrid[data-layout=list] .projectCover{padding:14px 0;border-top:1px solid #ccc;grid-template-columns:clamp(76px,10vw,170px) 1fr auto;align-items:center;gap:3vw}
+.projectGrid[data-layout=list] .projectImage{grid-column:1}
+.projectGrid[data-layout=list] .glyph{align-self:center}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .projectCover:hover img{transform:scale(1.045)}
+ .projectCover:hover .glyph{translate:2px -2px}
+}
+#viewer.projectViewer[open]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);gap:12px}
+.projectViewer #projectTitle{font-weight:500;font-size:clamp(17px,1.6vw,28px);margin-right:auto}
+.projectViewer>div:first-child{gap:clamp(14px,2.4vw,45px)}
+.projectViewer:not(.zoomed) .viewport{touch-action:pan-y pinch-zoom}
+.projectStrip{display:flex;position:relative;gap:8px;overflow-x:auto;width:max-content;max-width:100%;justify-self:center;padding:5px;scrollbar-width:none}
+.projectStrip::-webkit-scrollbar{display:none}
+.projectStrip button{flex:none;width:clamp(54px,5.6vw,90px);aspect-ratio:1;opacity:.55;transition:opacity .25s}
+.projectStrip img{height:100%}
+.projectStrip button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px #111,0 0 0 3px #fff}
+.projectStrip button:is(:hover,:focus-visible){opacity:1}
+.projectViewer #next{justify-content:end}
+@media(max-width:760px){
+ .projectGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+ .projectCover{gap:10px 2px}
+ .projectName{gap:2px}
+ .projectName h2{font-size:clamp(15px,4vw,20px);text-wrap:balance}
+ .projectName span{font-size:13px}
+ .projectCover>.glyph{width:16px;height:16px}
+ #viewer.projectViewer{padding-block:12px max(12px,env(safe-area-inset-bottom));font-size:14px}
+ .projectViewer #projectTitle{line-height:1.2}
+ .projectViewer [data-close]{gap:6px}
+}
+@media(max-height:480px){
+ #viewer.projectViewer[open]{padding-block:4px;gap:3px}
+ .projectStrip button{width:44px}
 }

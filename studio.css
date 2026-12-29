@@ -326,3 +326,23 @@ input,textarea{background:transparent;border:none}
 @media(max-width:760px){.filmControls{justify-self:start}.studyTop .inline{min-height:44px}.bar .replay{min-height:42px}.object:before{bottom:calc(50% - 35vw);height:90px}}
 @media(max-width:360px){.filmControls .icon{width:37px}.filmControls .lines{margin-inline:5px}.controls button{padding-inline:7px}.studyTop .inline{font-size:.85rem}.studyTop h2{font-size:1.45rem}}
 .cinema:not(.running) video:first-child{transition:none}
+
+/* A single photograph leads to the architecture index. */
+.architectureCover{display:grid;grid-template-columns:2.06fr 1fr;gap:var(--gap)}
+.coverImage{aspect-ratio:1.56;overflow:hidden;background:var(--shade)}
+.coverImage img{transition:transform .85s var(--ease)}
+.coverCaption{background:var(--shade);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:clamp(22px,3vw,66px)}
+.coverCaption h3{font-size:clamp(1.6rem,2.65vw,3.5rem)}
+.coverCaption span{display:flex;gap:14px;align-items:center;border-bottom:1px solid #ffffff70;padding-bottom:8px}
+.coverCaption svg{transition:translate .35s var(--ease)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .architectureCover:hover .coverImage img{transform:scale(1.035)}
+ .architectureCover:hover svg{translate:5px}
+}
+@media(max-width:760px){
+ .architectureCover{display:block}
+ .coverImage{aspect-ratio:1.38}
+ .coverCaption{flex-direction:row;align-items:center;padding:19px 15px;gap:10px}
+ .coverCaption h3{font-size:1.15rem}
+ .coverCaption span{font-size:.875rem;gap:6px;padding:0;border:0}
+}

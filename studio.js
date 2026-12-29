@@ -1,4 +1,4 @@
-import {NH} from './data.js';
+import {NH,projects,architecturePath,projectURL,coverFile} from './data.js';
 const $=(s,el=document)=>el.querySelector(s), all=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'Icon"/></svg>';
@@ -124,32 +124,33 @@ const groups=[
  ['3D model','villa','court',[['Court Villa','villa'],['Design process','process']]],
  ['Studio','studio','living',[['About','about'],['Our process','process'],['Our presence','bhubaneswar']]],
  ['Our work','projects','mres-cmp',[['All work','projects'],['The Affluence','affluence'],['Court Villa','villa']]],
- ['Architecture','architecture','5-1',[['The Affluence','affluence'],['Court Villa','villa']]],
+ ['Architecture',architecturePath,coverFile(projects[0]),projects.map(p=>[p.name,projectURL(p)])],
  ['Services','services','int-1a',['interiors','engineering','furniture','landscape'].map(slug=>[pages[slug][0],slug])],
  ['Design notes','journal','pavilion',[['Making a room in the garden','garden'],['Light along the edges','light']]],
  ['Contact','contact','13',[['Start a project','enquiry'],['Bhubaneswar studio','bhubaneswar']]]
 ];
 const links=$('#menuBody>div>nav'),context=$('.context nav'),cover=$('.dialogPic img');
 let activeGroup=-1,groupId=2;
+const destination=slug=>slug.startsWith('/')?slug:'#'+slug;
 function group(i){
  if(i===activeGroup)return;activeGroup=i;
  const [name,slug,img,items]=groups[i];
  cover.src=photoUrl(img);cover.style.objectPosition=img==='mres-cmp'?'10% center':'center';cover.style.objectFit=img==='court'?'contain':'cover';
  $('.context p').textContent=name;
- context.innerHTML=items.map(([name,slug,f])=>'<a href="#'+slug+'" '+(f===undefined?'':'data-jump="'+f+'"')+'>'+icon('right')+name+'</a>').join('');
+ context.innerHTML=items.map(([name,slug,f])=>'<a href="'+destination(slug)+'" '+(f===undefined?'':'data-jump="'+f+'"')+'>'+icon('right')+name+'</a>').join('');
  Array.from(links.children).forEach((el,j)=>el.classList.toggle('active',i===j));
  if(!reduce)context.animate({opacity:[.25,1]},{duration:220});
 }
 groups.forEach(([label,slug],i)=>{
- const a=document.createElement('a');a.href='#'+slug;a.textContent=label;a.onmouseenter=a.onfocus=()=>group(i);links.append(a);
+ const a=document.createElement('a');a.href=destination(slug);a.textContent=label;a.onmouseenter=a.onfocus=()=>group(i);links.append(a);
 });
 const find=$('#find');
-const directory=[['villa',['Court Villa','3D model','court','3D model plan layers dusk concept structure']],...Object.entries(pages)];
+const directory=[[architecturePath,['Architecture projects','Architecture',coverFile(projects[0])]],...projects.map(p=>[projectURL(p),[p.name,'Architecture',coverFile(p)]]),['villa',['Court Villa','3D model','court','3D model plan layers dusk concept structure']],...Object.entries(pages)];
 function search(){
  const term=find.value.trim().toLowerCase();const found=term?directory.filter(([url,item])=>
-  term.split(/\s+/).every(word=>[url,...item.slice(0,2),...item.slice(3,5)].join(' ').toLowerCase().includes(word))):directory.filter(([url])=>['affluence','villa','about','projects','enquiry'].includes(url));
+  term.split(/\s+/).every(word=>[url,...item.slice(0,2),...item.slice(3,5)].join(' ').toLowerCase().includes(word))):directory.filter(([url])=>[architecturePath,'affluence','villa','about','projects','enquiry'].includes(url));
  $('.resultsInfo').textContent=term?(found.length?found.length+(found.length===1?' result':' results'):'No matches. Try “villa”, “garden” or “studio”.'):'Suggested pages';
- $('#results').innerHTML=found.map(([url,[title,cat,pic]])=>'<a href="#'+url+'"><img alt="" src="'+photoUrl(pic)+'">'+title+'<span>'+cat+'</span></a>').join('');
+ $('#results').innerHTML=found.map(([url,[title,cat,pic]])=>'<a href="'+destination(url)+'"><img alt="" src="'+photoUrl(pic)+'">'+title+'<span>'+cat+'</span></a>').join('');
 }
 find.oninput=search;
 find.onkeydown=e=>{if(e.key==='Enter')$('#results a')?.click()};
