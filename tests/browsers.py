@@ -14,6 +14,16 @@ with sync_playwright() as pw:
    p.goto('http://127.0.0.1:3000/'+url)
    p.evaluate('document.fonts.ready')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),url
+  p.goto('http://127.0.0.1:3000/')
+  p.get_by_role('button',name='Next film').click()
+  assert p.locator('.filmTitle h1').inner_text()=='The courtyard'
+  p.get_by_role('button',name='Menu',exact=True).click()
+  p.locator('#menuBody').get_by_role('link',name='Our work').click()
+  p.get_by_role('button',name='Interiors',exact=True).click()
+  assert p.locator('.photoGrid button:visible').count()==3
+  p.locator('.photoGrid button').first.click()
+  assert p.locator('#lightbox').is_visible()
+  p.keyboard.press('Escape')
   p.goto('http://127.0.0.1:3000/work/')
   p.click('[data-filter=Interiors]')
   assert p.locator('.print:visible').count()==3

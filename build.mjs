@@ -6,11 +6,18 @@ import {pages} from './pages.js';
 const dist=new URL('./dist/',import.meta.url);
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist);
-for(const file of ['styles.css','app.js','capability.js','building.js','_headers','_redirects']){
+for(const file of ['styles.css','app.js','capability.js','building.js','software.js','studio.css','studio.js','data.js','_headers','_redirects']){
  await copyFile(new URL(file,import.meta.url),new URL(file,dist));
 }
 await cp(new URL('./assets/',import.meta.url),new URL('./assets/',dist),{recursive:true});
 const template=await readFile(new URL('./index.html',import.meta.url),'utf8');
+// The homepage is the film-led studio experience. Keep the separate long-form
+// pages and their published URLs, metadata and enquiry tools intact.
+const studioTemplate=template.split('<body')[0]
+ .replace('#101110','#1b1b1b')
+ .replace(/<link rel="preload" href="[^"]*bodoni[^"]*".*?>/,'<link rel="preload" as="image" href="/assets/post.webp">')
+ .replace('/styles.css?', '/studio.css?').replace('/app.js?', '/studio.js?')
+ + '<body class="returning">{{content}}</body></html>';
 const metadata={"/":["Neuehaus | Architecture & Interior Design in Bhubaneswar","Neuehaus is an architecture, interiors, engineering and landscape design studio in Bhubaneswar, Odisha, India."],"/work":["Architectural Portfolio | Neuehaus","Explore original architectural and interior photographs from Neuehaus, including The Affluence residential project."],"/project/affluence":["The Affluence | Residential Architecture in Odisha | Neuehaus","Explore The Affluence, a two-storey residence in Odisha completed in 2020, through exterior and interior photography."],"/studio":["Architecture Studio in Bhubaneswar | Neuehaus","Meet the Neuehaus design practice and explore its integrated approach to architecture, interiors, engineering and landscape."],"/expertise":["Architecture, Interiors, Engineering & Landscape | Neuehaus","Explore four design disciplines at Neuehaus and discuss your architectural project with the Bhubaneswar studio."],"/contact":["Contact Neuehaus | Architecture Studio in Bhubaneswar","Contact Neuehaus at B.C Complex, Cuttack Road, Bhubaneswar, Odisha, to discuss your architectural project."]};
 Object.assign(metadata,serviceMeta);
 const origin=new URL(process.env.SITE_URL||'https://neuehaus.in').origin;
@@ -32,7 +39,7 @@ for(const [route,content] of Object.entries(pages)){
  const [title,description]=metadata[route];
  const {schema,social,caption}=discovery(route,origin,url,title,description);
  const values={schema,social:esc(social),caption:esc(caption),mark,wordmark,arrow:icon('arrow'),prev:icon('prev'),next:icon('next'),close:icon('close'),page:route==='/'||route==='/expertise/architecture'?'home':'inside',title:esc(title),description:esc(description),url:esc(url),origin:esc(origin),nav,content:responsive(content,sizes),revision,year:new Date().getFullYear()};
- const html=template.replace(/{{(\w+)}}/g,(_,key)=>values[key]);
+ const html=(route==='/'?studioTemplate:template).replace(/{{(\w+)}}/g,(_,key)=>values[key]);
  const dir=new URL('.'+path,dist);
  await mkdir(dir,{recursive:true});
  await writeFile(new URL('index.html',dir),html);

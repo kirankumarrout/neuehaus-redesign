@@ -17,10 +17,15 @@ for(const route in pages){
  assert(html.includes('rel="canonical"'));
  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
- assert(html.includes('class="return" href="#top"'));
- assert(html.includes('class="maquette"')&&html.includes('aria-label="Rotate bronze sculpture"'));
- assert(html.includes('class="signature"'));
- for(const id of ["open","navigation"])assert(ids.includes(id));
+ if(route==='/'){
+  for(const id of ['topbar','navigation','searchBody','backTop','lightbox','find'])assert(ids.includes(id));
+  assert(html.includes('data-open="menu"')&&html.includes('data-open="search"'));
+ }else{
+  assert(html.includes('class="return" href="#top"'));
+  assert(html.includes('class="maquette"')&&html.includes('aria-label="Rotate bronze sculpture"'));
+  assert(html.includes('class="signature"'));
+  for(const id of ["open","navigation"])assert(ids.includes(id));
+ }
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
  const url=root+(route==='/'?'/':route+'/');
  assert(html.includes('rel="canonical" href="'+url+'"')&&sitemap.includes('<loc>'+url+'</loc>'));
@@ -44,11 +49,28 @@ for(const route in pages){
    await access(new URL('.'+path+(path.endsWith('/')?'index.html':''),dist));
   }
  }
- for(const asset of ['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
+ for(const asset of route==='/'?['studio.js','studio.css']:['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));
  if(route==='/'){
   assert(ids.includes('model'));
-  const strip=html.split('<div class="strip">')[1].split('</section>')[0];
-  assert.equal(strip.match(/data-photo=/g).length,3);
+  const sections=['film','villa','studio','work','presence','architecture','services','journal','contact'];
+  let last=-1;
+  for(const section of sections){
+   assert(ids.indexOf(section)>last,'Missing or out-of-order section '+section);
+   last=ids.indexOf(section);
+  }
+  assert.equal(html.match(/<video /g).length,3);
+  assert.equal(html.match(/data-film="/g).length,3);
+  assert(html.includes('poster="/assets/post.webp"'));
+  assert(html.includes('data-page="projects"')&&html.includes('data-page="enquiry"'));
+  const homeJS=await read('studio.js');
+  for(const name of ['affluence','garden','room']){
+   const file='assets/films/'+name+'.mp4';
+   const data=await readFile(new URL(file,dist));
+   assert.equal(data.toString('ascii',4,8),'ftyp',file);
+   assert(data.byteLength<4*1024*1024&&homeJS.includes('/'+file));
+  }
+  assert(!html.includes('data:video')&&!html.includes('data:image'));
+  assert(homeJS.includes("import('./building.js'"));
   for(const [field,choices] of Object.entries({
    Light:['Morning','Afternoon','Golden hour','Twilight','Night'],
    Facade:['Travertine','Marble','Concrete'],Screen:['Oak','Walnut','Brass','Glass']
@@ -81,19 +103,19 @@ for(const route in pages){
  }
 }
 for(const [,font] of (await read('styles.css')).matchAll(/url\(\/(assets\/fonts\/[^)]+)\)/g))await access(new URL(font,dist));
-for(const asset of ['building.js','assets/three.module.min.js','assets/three.core.min.js'])await access(new URL(asset,dist));
+for(const asset of ['building.js','software.js','assets/three.module.min.js','assets/three.core.min.js'])await access(new URL(asset,dist));
 assert(!(await readdir(new URL('assets/',dist))).some(n=>n.endsWith('.mp4')));
 assert.equal((await read('sitemap.xml')).match(/<loc>/g).length,10);
-console.log('Ten pages, internal links, local assets, model controls, portfolio, schema and sitemap passed.');
+console.log('Ten pages, internal links, three films, model controls, portfolio, schema and sitemap passed.');
 // Raw file sizes, before any CDN compression. Keep these budgets explicit.
 const budgets={shell:96,fonts:140,renderer:800,poster:110};
 const bytes=async name=>(await readFile(new URL(name,dist))).byteLength;
 const sum=async files=>(await Promise.all(files.map(bytes))).reduce((a,b)=>a+b,0);
 const totals={
- shell:await sum(['index.html','app.js','styles.css']),
+ shell:await sum(['index.html','studio.js','studio.css','data.js']),
  fonts:await sum((await readdir(new URL('assets/fonts/',dist))).filter(n=>n.endsWith('.woff2')).map(n=>'assets/fonts/'+n)),
- renderer:await sum(['building.js','assets/three.module.min.js','assets/three.core.min.js']),
- poster:await bytes('assets/court.webp')
+ renderer:await sum(['building.js','software.js','assets/three.module.min.js','assets/three.core.min.js']),
+ poster:Math.max(await bytes('assets/court.webp'),await bytes('assets/post.webp'))
 };
 for(const [group,size] of Object.entries(totals)){
  assert(size<=budgets[group]*1024,group+' exceeds '+budgets[group]+' KiB');

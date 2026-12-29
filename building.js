@@ -1,9 +1,10 @@
 // Court Villa — a terraced house overlooking a reflecting pool.
+import {createRenderer} from './software.js';
 import * as T from './assets/three.module.min.js';
 
 export function villa(host, reduced, limited=false) {
  const compact=limited||matchMedia('(max-width:900px), (pointer:coarse)').matches;
- const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+ const renderer=createRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  let ceiling=limited?1:compact?1.35:1.65;
  let slowFrames=0;
  renderer.shadowMap.enabled=true;
@@ -304,7 +305,7 @@ export function villa(host, reduced, limited=false) {
  let lastView='';
  function reflect(){
   reflected.value=0;
-  if(film||!group.visible||!['orbit','layers'].includes(mode)||pitch>1.1)return;
+  if(renderer.software||film||!group.visible||!['orbit','layers'].includes(mode)||pitch>1.1)return;
   reflected.value=.42;
   const view=[spin,pitch,scale,gap,camera.right].join('/');
   if(!dirty&&view===lastView)return;
@@ -375,7 +376,7 @@ export function villa(host, reduced, limited=false) {
  let ambientTimer;
  function ambient(){
   clearInterval(ambientTimer);
-  if(reduced||limited||!seen||document.hidden||!dialog.open)return;
+  if(renderer.software||reduced||limited||!seen||document.hidden||!dialog.open)return;
   ambientTimer=setInterval(()=>{
    if(!group.visible||mode==='plan')return;
    const t=performance.now()*.001;
