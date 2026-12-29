@@ -130,10 +130,10 @@ export const pages={
 <section id="services" class="block">
  <h2>Services</h2>
  <div class="tiles">
-  <a class="tile span" href="/expertise/interiors/" data-page="interiors"><img src="/assets/int-1a.webp" alt="Timber joinery in a sitting room"><h3>Interiors</h3></a>
-  <a class="tile" href="/expertise/engineering/" data-page="engineering"><img src="/assets/af1.webp" alt="Stone bays and tall openings" class="structure"><h3>Engineering</h3></a>
-  <a class="tile" href="/expertise/architecture/" data-page="residential"><img src="/assets/6-1.webp" alt="Roof and courtyard seen in plan"><h3>Residential architecture</h3></a>
-  <a class="tile span" href="/expertise/landscape/" data-page="landscape"><img src="/assets/11-1.webp" alt="The terrace garden"><h3>Landscape design</h3></a>
+  <a class="tile span" href="/expertise/interiors/" data-page="interiors"><img src="/assets/int-1a.webp" alt="Timber joinery in a sitting room"><h3>${NH.services[1].title}</h3></a>
+  <a class="tile" href="/expertise/engineering/" data-page="engineering"><img src="/assets/af1.webp" alt="Stone bays and tall openings" class="structure"><h3>${NH.services[2].title}</h3></a>
+  <a class="tile" href="/expertise/interiors/#furniture" data-page="furniture"><img src="/assets/${NH.furniture.image}.webp" alt="Sofas and a low table in the sitting room"><h3>${NH.furniture.title}</h3></a>
+  <a class="tile span" href="/expertise/landscape/" data-page="landscape"><img src="/assets/11-1.webp" alt="The terrace garden"><h3>${NH.services[3].title}</h3></a>
  </div>
 </section>
 <section id="journal" class="block">

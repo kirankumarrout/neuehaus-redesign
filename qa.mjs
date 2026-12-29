@@ -45,8 +45,9 @@ for(const route in pages){
  for(const [,ref] of html.matchAll(/(?:src|href)="([/#][^"]*)"/g)){
   if(ref.startsWith('#'))assert(ids.includes(ref.slice(1)));
   else{
-   const path=ref.split('?')[0];
+   const [path,fragment]=ref.split('?')[0].split('#');
    await access(new URL('.'+path+(path.endsWith('/')?'index.html':''),dist));
+   if(fragment)assert((await read('.'+path+'index.html')).includes('id="'+fragment+'"'),ref);
   }
  }
  for(const asset of route==='/'?['studio.js','studio.css']:['app.js','styles.css'])assert(html.includes('/'+asset+'?v='+version));

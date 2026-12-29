@@ -2,7 +2,7 @@ import {NH} from './data.js';
 
 export const questions=[
  ['Where is the Neuehaus studio?','The studio is at B.C Complex, Cuttack Road, 2nd Lane, Bhubaneswar, Odisha 751006, India. Contact the team before visiting.'],
- ['Which services can I request?','You can request architecture, interior design, structural engineering or landscape architecture. Choose multiple disciplines if your project combines services.'],
+ ['Which services can I request?',`You can request Architecture, Interiors, ${NH.services[2].title}, ${NH.services[3].title} or ${NH.furniture.title}. Choose multiple disciplines if your project combines services.`],
  ['What should I include in my project brief?','Describe the space, the site location and your preferred start date. You can leave the budget open for discussion.'],
  ['How do I arrange a consultation?','Choose a phone call, studio visit or video consultation in the enquiry form. Review the draft, then send it to info.neuehaus@gmail.com. The studio will need to confirm a time.']
 ];

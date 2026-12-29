@@ -13,9 +13,10 @@ export const NH = {
   {file:'int-1',title:'The living room',category:'Interiors',caption:'The living room — The Affluence'}
  ],
  services:[
-  {title:'Architecture',number:'01',text:'We plan rooms around daylight, privacy and the route from the street to the front door. Plans and sections show how those choices work together.',image:'5-1'},
-  {title:'Interiors',number:'02',text:'We design the rooms you touch every day, from the height of a shelf to the way a timber panel meets stone.',image:'int-1a'},
-  {title:'Engineering',number:'03',text:'We coordinate spans, columns and service routes early, so a terrace can stay open and a ceiling can stay clear.',image:'11-1'},
-  {title:'Landscape',number:'04',text:'We use planting, shade and paving to shape the walk to the house and frame views from inside.',image:'7-2'}
- ]
+  {slug:'architecture',title:'Architecture',number:'01',text:'We plan rooms around daylight, privacy and the route from the street to the front door. Plans and sections show how those choices work together.',image:'5-1'},
+  {slug:'interiors',title:'Interiors',number:'02',text:'We design the rooms you touch every day, from the height of a shelf to the way a timber panel meets stone.',image:'int-1a'},
+  {slug:'engineering',title:'Engineering and Structures',number:'03',text:'We coordinate spans, columns and service routes early, so a terrace can stay open and a ceiling can stay clear.',image:'11-1'},
+  {slug:'landscape',title:'Urban and Landscapes',number:'04',text:'We use planting, shade and paving to connect the street, the entrance and the garden.',image:'7-2'}
+ ],
+ furniture:{slug:'furniture',title:'Furniture and Product Design',text:'We design furniture and everyday objects for the rooms they belong in. We test the height of a table against the seat beside it and the depth of a shelf against what it needs to hold.',image:'int-1b'}
 };

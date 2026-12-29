@@ -32,7 +32,7 @@ $('#backTop').onclick=()=>jump(0);
 const cinema=$('.cinema'),screenList=all('video'),switches=all('[data-film]'),pause=$('#pause');
 const films=[
  ['The Affluence','Odisha, India','affluence','post'],
- ['The courtyard','Landscape design','garden','7-2'],
+ ['The courtyard',NH.services[3].title,'garden','7-2'],
  ['The sitting room','Interiors','light','int-1b']
 ];
 let showing=0,wantsPlay=!reduce&&!navigator.connection?.saveData,inView=false;
@@ -104,16 +104,16 @@ const pages={
   '',[],'enquiry','Start a project'],
  affluence:['The Affluence','Odisha, India · 2020','5-1','Two stone bays frame the double-height entrance of this six-bedroom residence. A quieter route runs alongside the house to a garden where the family can gather in private.',
   'Inside, warm timber frames the sitting room. A line of light follows the ceiling and brings out the grain of the joinery.',[0,6,4,3,2,5,7,8,9],'enquiry','Discuss a similar home'],
- residential:['Residential architecture','Services','6-1',NH.services[0].text,
-  'A study of the site tells us which rooms can face the street and which need a courtyard. At The Affluence, the garden runs beside the house, giving the rooms a quieter outlook.',[0,3],'affluence','View The Affluence'],
- interiors:['Interiors','Services','int-1a',NH.services[1].text,
+ furniture:[NH.furniture.title,'Services',NH.furniture.image,NH.furniture.text,
+  'In the sitting room at The Affluence, a low table sits within reach of both sofas. Timber shelves along the wall leave the floor clear.',[8,9],'affluence','View The Affluence'],
+ interiors:[NH.services[1].title,'Services','int-1a',NH.services[1].text,
   'In the sitting room at The Affluence, two sofas face one another across a rug. The space around them leaves a clear route between the entrance and the next room.',[7,9],'light','Light along the edges'],
- engineering:['Engineering','Services','af1',NH.services[2].text,
+ engineering:[NH.services[2].title,'Services','af1',NH.services[2].text,
   'The Court Villa model lets you see this relationship. Choose Structure in the full-screen viewer to isolate the frame, or Section to look through the living space.',[1,4],'villa','Study the villa in 3D'],
- landscape:['Landscape design','Services','11-1',NH.services[3].text,
+ landscape:[NH.services[3].title,'Services','11-1',NH.services[3].text,
   'Garden design begins at the threshold. We look at the shade from an overhang, the position of a seat and where a paved path should meet grass.',[5,3],'garden','Read the garden study'],
  garden:['Making a room in the garden','Design notes','pavilion','From the terrace, a row of pale paving stones leads across the lawn. The path gives the eye a destination and leaves space on either side for planting.',
-  'The boundary wall takes the place of a fourth wall. Trees soften its edge. From the house, the whole garden reads as an outdoor room, with the terrace as its shaded entrance.',[3,2,5,4],'landscape','Landscape design'],
+  'The boundary wall takes the place of a fourth wall. Trees soften its edge. From the house, the whole garden reads as an outdoor room, with the terrace as its shaded entrance.',[3,2,5,4],'landscape',NH.services[3].title],
  light:['Light along the edges','Design notes','int-1','The first line of light in the sitting room is easy to miss. It runs around the ceiling, just inside a shallow recess, and draws the outline of the room.',
   'Closer to eye level, light falls on the backs of the timber shelves. The glow brings out the wood grain, keeping the wall behind the sofas softly lit.',[8,7],'interiors','Explore interiors'],
  projects:['Our work','Portfolio','mres-cmp'],
@@ -124,8 +124,8 @@ const groups=[
  ['3D model','villa','court',[['Court Villa','villa'],['Design process','process']]],
  ['Studio','studio','living',[['About','about'],['Our process','process'],['Our presence','bhubaneswar']]],
  ['Our work','projects','mres-cmp',[['All work','projects'],['The Affluence','affluence'],['Court Villa','villa']]],
- ['Architecture','architecture','5-1',[['The Affluence','affluence'],['Residential architecture','residential']]],
- ['Services','services','int-1a',[['Architecture','residential'],['Interiors','interiors'],['Engineering','engineering'],['Landscape design','landscape']]],
+ ['Architecture','architecture','5-1',[['The Affluence','affluence'],['Court Villa','villa']]],
+ ['Services','services','int-1a',['interiors','engineering','furniture','landscape'].map(slug=>[pages[slug][0],slug])],
  ['Design notes','journal','pavilion',[['Making a room in the garden','garden'],['Light along the edges','light']]],
  ['Contact','contact','13',[['Start a project','enquiry'],['Bhubaneswar studio','bhubaneswar']]]
 ];
@@ -224,7 +224,8 @@ function showPage(slug){
 let returnY=0;
 history.scrollRestoration='manual';
 function route(mode='click'){
- const slug=location.hash.slice(1)||'home',isDetail=Object.hasOwn(pages,slug);
+ const slug=location.hash==='#residential'?'furniture':location.hash.slice(1)||'home';
+ const isDetail=Object.hasOwn(pages,slug);
  for(const d of all('dialog[open]'))d.close();
  const wasHome=!home.hidden;
  if(wasHome&&isDetail)returnY=scrollY;

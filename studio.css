@@ -256,6 +256,7 @@ input,textarea{background:transparent;border:none}
  .aside{grid-column:span 2;padding:28px;line-height:1.45}
  .tile:after{background:linear-gradient(to top,#000c,transparent 66%)}
  #journal .tile,#services .tile{grid-column:span 1;height:50vw}
+ #services .tile:not(.span):after{background:linear-gradient(to top,#000d,#0007 40%,transparent 78%)}
  #services .tile:first-child,#services .tile:last-child{grid-column:span 2;height:55vw}
  .tile h3{font-size:1.08rem}
  .tile.span h3,#studio .tile:last-child h3{font-size:1.25rem}
@@ -289,6 +290,7 @@ input,textarea{background:transparent;border:none}
  .tourHead small{font-size:.9rem}
  #explorer .tourHead button{padding-inline:12px}
  .storyPic{height:45svh;padding-bottom:26px}
+ .storyPic:after{background:linear-gradient(to top,#000b,transparent 56%)}
  .copy{margin:32px auto 46px}
  .photoGrid,.photoGrid.compact{grid-template-columns:1fr;gap:28px}
  .sectionHead{margin-top:34px}

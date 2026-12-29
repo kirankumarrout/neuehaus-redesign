@@ -256,7 +256,11 @@ if(form){
   data.service.value='Architecture';
   data.brief.value='I’m interested in a residence inspired by The Affluence. ';
  }
- if([...data.service.options].some(o=>o.value===query.get('service')))data.service.value=query.get('service');
+ const requested=query.get('service')?.toLowerCase();
+ if(requested){
+  const option=[...data.service.options].find(o=>o.value.toLowerCase()===requested||o.dataset.service===requested);
+  if(option)data.service.value=option.value;
+ }
  function render(){
   fields.forEach((field,i)=>field.hidden=i!==page);
   $('#step').textContent='0'+(page+1)+' / 04 · Project enquiry';

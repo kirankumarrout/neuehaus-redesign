@@ -2,14 +2,15 @@ import {questions} from './discovery.js';
 import {NH} from './data.js';
 import {icon,link} from './system.js';
 const services=NH.services;
-const path=s=>'/expertise/'+s.title.toLowerCase();
+const path=s=>'/expertise/'+s.slug;
 const img=i=>`<img src="/assets/${NH.gallery[i].file}.webp" alt="${NH.gallery[i].caption}">`;
-const title=['Architecture','Interior design','Structural engineering','Landscape architecture'];
+const title=services.map(s=>s.slug==='interiors'?'Interior design':s.title);
 export const serviceMeta=Object.fromEntries(services.map((s,i)=>[path(s),[title[i]+' in Bhubaneswar | Neuehaus',s.text]]));
 const tabs=(items)=>`<div class="choices">${items.map((t,i)=>`<button type="button" data-choice="${i}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
 const sequence=(rows)=>`<div class="sequence">${rows.map(([name,copy],i)=>`<details${i?'':' open'}><summary><small>0${i+1}</small>${name}</summary><p>${copy}</p></details>`).join('')}</div>`;
 const intro=(i,headline)=>`<div class="disciplineIntro"><small>${services[i].number} / ${title[i]}</small><h1>${headline}</h1><p>${services[i].text}</p></div>`;
-const end=i=>`<div class="serviceEnd">${link('/contact/?service='+services[i].title,'Discuss '+title[i].toLowerCase())}${link(path(services[(i+1)%4])+'/','Next · '+title[(i+1)%4])}</div>`;
+const discuss=service=>link('/contact/?service='+encodeURIComponent(service.title),'Discuss '+service.title.toLowerCase());
+const end=i=>`<div class="serviceEnd">${discuss(services[i])}${link(path(services[(i+1)%4])+'/','Next · '+title[(i+1)%4])}</div>`;
 const scenes=(items)=>`<div class="scenes">${items.map(([id,name,text],i)=>`<figure${i?' hidden':''}>${img(id)}<figcaption><strong>${name}</strong> ${text}</figcaption></figure>`).join('')}</div>`;
 const studio=`<section class="practice">
  <div class="principles" data-switch>
@@ -25,9 +26,9 @@ const studio=`<section class="practice">
 </section>`;
 const directory=`<section class="directory"><small>Our expertise &nbsp; / &nbsp; 01–04</small><h1>Design <em>disciplines.</em></h1>
  ${services.map((s,i)=>`<a href="${path(s)}/"><div>${img([0,7,4,3][i])}</div><small>${s.number}</small><h2>${title[i]}</h2>${icon('arrow')}</a>`).join('')}</section>`;
-const layout=`<section class="layoutStudy"><div><small>Room study / Concept</small><h2>Where we <em>sit.</em></h2>
+const layout=`<section class="layoutStudy" id="furniture"><div><small>${NH.furniture.title}</small><h2>Where we <em>sit.</em></h2>
  <p>Try two arrangements around the same low table. Watch how the route through the room changes.</p>
- <button type="button" id="rearrange" class="link">Try corner seating</button></div>
+ <button type="button" id="rearrange" class="link">Try corner seating</button><div>${discuss(NH.furniture)}</div></div>
  <svg viewBox="0 0 400 260" role="img" aria-label="Concept seating plan">
  <path d="M50 215V25H350V215H145M50 215h18" fill="none" stroke="currentColor" stroke-width="5"/>
  <rect x="96" y="56" width="208" height="129" fill="#d9c6ad"/>
@@ -57,7 +58,7 @@ const landscape=`<section class="gardenStudy" data-switch>${branch}${intro(3,'A 
 export function practicePages(cover){
  const architecture=cover.replace('Architecture &amp; interiors','01 / Architecture').replace('Neue<em>haus.</em>','Form <em>&amp;</em><br>space.').replace('An architecture and interior design studio in Bhubaneswar, India.','Explore Court Villa from the first drawing to the finished form.').replace('href="/work/"','href="#residence"').replace('Explore our work','View residence').replace('data-angle="plan"','data-angle="drawing"').replace('>Plan<','>Drawing<');
  return {'/studio':studio,'/expertise':directory,
-  '/expertise/architecture':architecture+`<div class="milestone" id="residence">${img(6)}<div><small>Residential architecture / Odisha</small><h2>The <em>Affluence.</em></h2>${link('/project/affluence/','Visit the residence')}</div></div>`+end(0),
+  '/expertise/architecture':architecture+`<div class="milestone" id="residence">${img(6)}<div><small>Private residence / Odisha</small><h2>The <em>Affluence.</em></h2>${link('/project/affluence/','Visit the residence')}</div></div>`+end(0),
   '/expertise/interiors':room,'/expertise/engineering':engineering,'/expertise/landscape':landscape};
 }
 const choices=(name,items)=>items.map((item,i)=>`<label><input type="radio" name="${name}" value="${item}" ${!i?'checked':''}><span>${item}</span></label>`).join('');
@@ -72,7 +73,7 @@ export const contact=`<section class="brief">
  <small id="step" aria-live="polite">01 / 04</small><progress max="4" value="1" aria-label="Enquiry progress"></progress>
  <fieldset><legend>What are you planning?</legend>
  <div class="picks">${choices('project',['New home','Renovation','Commercial space','Other'])}</div>
- ${select('service','Which team do you need?',['Multiple disciplines',...services.map(s=>s.title)])}</fieldset>
+ <label>Which team do you need?<select name="service"><option>Multiple disciplines</option>${[...services,NH.furniture].map(s=>`<option data-service="${s.slug}">${s.title}</option>`).join('')}</select></label></fieldset>
  <fieldset hidden><legend>Where and when?</legend>
  <label>Site location<input name="location" placeholder="City or neighbourhood" maxlength="120"></label>
  ${select('timeline','Preferred start',['Flexible','Within 3 months','3 to 6 months','6 to 12 months','Next year or later'])}
